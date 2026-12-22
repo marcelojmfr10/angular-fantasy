@@ -8,7 +8,28 @@ Cliente Angular de la API NestJS `C:\dev\nest\fantasy-api` (contratos en su `REA
 
 Antes de dar algo por terminado: `npm run build`, `npm run lint`, `npm run format:check` y `npm test -- --watch=false`.
 
+## Dónde está cada cosa
+
+| Necesito... | Archivo |
+|---|---|
+| Proveedores y arranque | `src/app/app.config.ts` |
+| Rutas (`title` es una clave de traducción) | `src/app/app.routes.ts` |
+| URL y contratos de la API | `src/environments`, `src/app/core/api/` |
+| Sesión, interceptor, guards, `safeReturnUrl` | `src/app/core/auth/` |
+| Error de la API a clave de traducción | `src/app/core/errors/error-key.ts` |
+| Idioma y textos | `src/app/core/i18n/`, `src/i18n/*.json` |
+| Tema y colores | `src/app/core/theme/`, `src/styles.scss`, `public/preferences-init.js` |
+| Marcador (resultado o editable), iconos | `src/app/shared/` |
+| Cabecera y menús | `src/app/layout/shell.ts` |
+
 ## Reglas
+
+- Todo texto visible sale de `src/i18n`, en los dos idiomas (una prueba compara las claves).
+- Colores: solo variables `--mat-sys-*` y `--board-*`, nunca valores fijos en componentes. El marcador es igual en los dos temas y es el único elemento llamativo.
+- `localStorage` solo a través de `core/storage.ts`. Sus claves se repiten en `preferences-init.js`: cambiarlas juntas.
+- Un 401 sin código `ERRxxx` cierra la sesión (interceptor); con código es un error del formulario.
+- El rol guardado solo decide qué se muestra: los permisos los aplica la API.
+- Sin desborde horizontal desde 320 px y sin errores de axe en claro y oscuro.
 
 - Git: una rama por fase, commits pequeños y push. **No hacer merge ni push a `main`**: el usuario abre el PR y lo fusiona.
 - Nunca subir secretos: todo lo que entra en el bundle es público.

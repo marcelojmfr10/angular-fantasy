@@ -54,7 +54,7 @@ Grupo "Amigos del barrio"            Código K7Q2MZ [Copiar enlace]
 - `shared/`: marcador, escudo/avatar (con iniciales), lista paginada con búsqueda, campo de imagen, confirmación, estados vacío/carga/error.
 - `features/`: `home`, `auth`, `profile`, `groups`, `admin` (países, equipos, torneos, partidos, usuarios).
 - `layout/`: navegación y menús de cuenta, tema e idioma.
-- `public/i18n/es.json` y `en.json`. URL de la API en `src/environments`.
+- `src/i18n/es.json` y `en.json` (un chunk con hash por idioma). URL de la API en `src/environments`.
 
 ## Rutas
 
