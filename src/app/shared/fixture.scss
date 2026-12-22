@@ -1,0 +1,50 @@
+:host {
+  display: grid;
+  grid-template: 'local score visitor' auto / minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 1rem;
+  --emblem-size: 2.25rem;
+}
+
+.team {
+  display: flex;
+  grid-area: local;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.visitor {
+  flex-direction: row-reverse;
+  grid-area: visitor;
+  text-align: right;
+}
+
+.score {
+  grid-area: score;
+  justify-self: center;
+}
+
+@media (max-width: 40rem) {
+  :host(.stacked) {
+    grid-template:
+      'local visitor' auto
+      'score score' auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  :host(:not(.stacked)) {
+    column-gap: 0.5rem;
+
+    .team {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+    }
+    .visitor {
+      align-items: flex-end;
+    }
+  }
+}

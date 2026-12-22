@@ -8,6 +8,9 @@ import { Icon } from '../icon';
 import { LoadState } from './load-state';
 import { Paged } from './paged';
 
+/** Con menos filas se encuentra antes mirando que buscando. */
+const SEARCH_FROM = 10;
+
 /**
  * Marco de una lista paginada: búsqueda (solo si hace falta), carga, error, vacío y páginas. Las
  * filas van como contenido, dentro de un `<ul class="rows">`.
@@ -26,7 +29,7 @@ export class List {
   protected readonly mdiChevronLeft = mdiChevronLeft;
   protected readonly mdiChevronRight = mdiChevronRight;
   protected readonly searchable = computed(
-    () => this.list().filter() !== '' || (this.list().meta()?.pages ?? 0) > 1,
+    () => this.list().filter() !== '' || (this.list().meta()?.total ?? 0) > SEARCH_FROM,
   );
   protected readonly empty = computed(
     () => !this.list().error() && this.list().meta()?.total === 0,

@@ -6,13 +6,13 @@ import { Page } from '../../core/api/models';
  * Lista paginada de la API con búsqueda. Crear en un contexto de inyección. Mientras llega otra
  * página se conserva la anterior, para que la lista no parpadee.
  */
-export class Paged<T> {
+export class Paged<T, P extends Page<T> = Page<T>> {
   readonly filter = signal('');
   readonly page = linkedSignal<unknown, number>({
     source: () => [this.url(), this.filter()],
     computation: () => 1,
   });
-  private readonly resource = httpResource<Page<T>>(() => {
+  private readonly resource = httpResource<P>(() => {
     const url = this.url();
     if (!url) return undefined;
     const filter = this.filter().trim();
@@ -22,8 +22,8 @@ export class Paged<T> {
     };
   });
   private readonly shown = linkedSignal<
-    { url: string | undefined; current: Page<T> | undefined },
-    { url: string | undefined; current: Page<T> | undefined }
+    { url: string | undefined; current: P | undefined },
+    { url: string | undefined; current: P | undefined }
   >({
     source: () => ({
       url: this.url(),
@@ -33,6 +33,7 @@ export class Paged<T> {
       !previous || next.current || previous.value.url !== next.url ? next : previous.value,
   });
 
+  readonly response = computed(() => this.shown().current);
   readonly items = computed(() => this.shown().current?.data ?? []);
   readonly meta = computed(() => this.shown().current?.meta);
   readonly loading = this.resource.isLoading;
@@ -47,6 +48,17 @@ export class Paged<T> {
       const meta = this.meta();
       if (meta && meta.page > 1 && meta.page > meta.pages) this.page.set(Math.max(1, meta.pages));
     });
+  }
+
+  /** Cambia una fila con lo que devolvió la API al guardar, sin volver a pedir la lista. */
+  replace(matches: (item: T) => boolean, item: T): void {
+    this.shown.update(({ url, current }) => ({
+      url,
+      current: current && {
+        ...current,
+        data: current.data.map((old) => (matches(old) ? item : old)),
+      },
+    }));
   }
 
   reload(): void {
