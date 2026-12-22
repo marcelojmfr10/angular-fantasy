@@ -1,0 +1,63 @@
+<div class="form-page" *transloco="let t">
+  <h1>{{ t(group() ? 'groups.edit' : 'groups.create') }}</h1>
+  @if (noTournaments()) {
+    <p>{{ t('groups.noTournaments') }}</p>
+  } @else {
+    <form [formRoot]="form">
+      <app-text-field label="groupName" [field]="form.name" />
+      @if (group(); as current) {
+        <p class="hint">{{ t('groups.tournamentFixed', { name: current.tournament.name }) }}</p>
+      } @else {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('fields.tournament') }}</mat-label>
+          <mat-select [formField]="form.tournamentId">
+            @if (tournaments.hasValue()) {
+              @for (tournament of tournaments.value(); track tournament.id) {
+                <mat-option [value]="tournament.id">{{ tournament.name }}</mat-option>
+              }
+            }
+          </mat-select>
+          <mat-error><app-field-error [field]="form.tournamentId" /></mat-error>
+        </mat-form-field>
+        <app-form-error [error]="tournaments.error()" />
+      }
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('fields.remarks') }}</mat-label>
+        <textarea matInput rows="4" [formField]="form.remarks"></textarea>
+        <mat-hint>{{ t('groups.remarksHint') }}</mat-hint>
+        <mat-error><app-field-error [field]="form.remarks" /></mat-error>
+      </mat-form-field>
+      <app-image-field
+        [name]="model().name"
+        [currentUrl]="group()?.imageUrl ?? null"
+        [(file)]="image"
+      />
+      @if (group()) {
+        <div>
+          <mat-slide-toggle [formField]="form.isActive">{{ t('groups.open') }}</mat-slide-toggle>
+          <p class="hint">{{ t('groups.openHint') }}</p>
+        </div>
+      }
+      <app-form-error [error]="error()" />
+      <div class="actions">
+        <button matButton="filled" type="submit" [disabled]="form().submitting()">
+          {{ t(group() ? 'common.save' : 'groups.create') }}
+        </button>
+        <a matButton [routerLink]="group() ? ['/groups', group()!.id] : '/'">
+          {{ t('common.cancel') }}
+        </a>
+      </div>
+    </form>
+  }
+
+  @if (group(); as current) {
+    <section aria-labelledby="remove-title">
+      <h2 id="remove-title">{{ t('groups.remove') }}</h2>
+      <p class="hint">{{ t('groups.removeHint') }}</p>
+      <app-form-error [error]="removeError()" [messages]="{ ERR002: 'groups.hasPredictions' }" />
+      <button matButton="outlined" class="danger" type="button" (click)="remove(current)">
+        {{ t('groups.remove') }}
+      </button>
+    </section>
+  }
+</div>

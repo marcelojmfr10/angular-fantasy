@@ -1,8 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { form, FormRoot, maxLength, required } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { AuthApi } from '../../core/auth/auth-api';
 import { AuthStore } from '../../core/auth/auth-store';
@@ -11,6 +10,7 @@ import { FormError } from '../../shared/forms/form-error';
 import { requiredText, strongPassword, submission } from '../../shared/forms/form-tools';
 import { PasswordField } from '../../shared/forms/password-field';
 import { TextField } from '../../shared/forms/text-field';
+import { Notifier } from '../../shared/notifier';
 
 const NO_PASSWORDS = { current: '', next: '' };
 
@@ -30,8 +30,7 @@ const NO_PASSWORDS = { current: '', next: '' };
 })
 export class Profile {
   private readonly api = inject(AuthApi);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly transloco = inject(TranslocoService);
+  private readonly notifier = inject(Notifier);
   protected readonly auth = inject(AuthStore);
 
   private readonly user = this.auth.user();
@@ -62,7 +61,7 @@ export class Profile {
           }),
         );
         this.auth.setUser(user);
-        this.notify('common.saved');
+        this.notifier.show('common.saved');
       }),
     },
   );
@@ -80,12 +79,8 @@ export class Profile {
         const { current, next } = this.passwords();
         await firstValueFrom(this.api.changePassword(current, next));
         this.passwordForm().reset(NO_PASSWORDS);
-        this.notify('profile.passwordChanged');
+        this.notifier.show('profile.passwordChanged');
       }),
     },
   );
-
-  private notify(key: string): void {
-    this.snackBar.open(this.transloco.translate(key), undefined, { duration: 4000 });
-  }
 }
