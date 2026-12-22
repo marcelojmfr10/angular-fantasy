@@ -75,7 +75,10 @@
     "save": "Save changes",
     "saved": "Changes saved",
     "retry": "Try again",
-    "optional": "Optional"
+    "optional": "Optional",
+    "cancel": "Cancel",
+    "close": "Close",
+    "loading": "Loading"
   },
   "account": {
     "menu": "Your account",
@@ -92,7 +95,11 @@
     "phone": "Phone",
     "country": "Country",
     "showPassword": "Show password",
-    "passwordHint": "8 characters or more, with uppercase, lowercase, number and symbol"
+    "passwordHint": "8 characters or more, with uppercase, lowercase, number and symbol",
+    "groupName": "Group name",
+    "tournament": "Tournament",
+    "remarks": "Rules or notes",
+    "code": "Group code"
   },
   "validation": {
     "required": "Fill in this field",
@@ -134,5 +141,66 @@
     "changePassword": "Change password",
     "passwordChanged": "Password changed",
     "wrongPassword": "The current password is incorrect."
+  },
+  "list": {
+    "noResults": "Nothing matches \"{{ filter }}\".",
+    "pages": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "range": "{{ from }} to {{ to }} of {{ total }}"
+  },
+  "image": {
+    "choose": "Choose image",
+    "change": "Change image",
+    "hint": "Optional. JPG, PNG or WebP, 2 MB at most.",
+    "wrongType": "Choose a JPG, PNG or WebP image."
+  },
+  "groups": {
+    "title": "Group",
+    "mine": "My groups",
+    "search": "Search groups",
+    "none": "You aren't in any group yet. Create one and invite your friends, or join with the code they shared.",
+    "members": "Members: {{ count }}",
+    "closed": "Closed",
+    "create": "Create group",
+    "created": "Group created",
+    "edit": "Edit group",
+    "remarksHint": "For example, the entry fee and the prizes.",
+    "tournamentFixed": "Tournament: {{ name }}. It can't be changed.",
+    "noTournaments": "There are no active tournaments. You'll be able to create a group when one opens.",
+    "open": "Group open",
+    "openHint": "A closed group doesn't accept new members.",
+    "remove": "Delete group",
+    "removeHint": "It can only be deleted if nobody has made a prediction.",
+    "removeTitle": "Delete {{ name }}?",
+    "removeText": "The group and its members will be deleted. This can't be undone.",
+    "removed": "Group deleted",
+    "hasPredictions": "This group already has predictions. Close it instead.",
+    "join": "Join a group",
+    "joinAction": "Join",
+    "codeHint": "6 letters or numbers",
+    "runBy": "Run by {{ name }}.",
+    "joinHint": "The administrator must activate you before you can predict.",
+    "joined": "You joined {{ name }}",
+    "alreadyIn": "You're already in this group.",
+    "view": "View group",
+    "pending": "{{ name }} must activate you before you can predict.",
+    "outsider": "You aren't in this group.",
+    "closedNotice": "This group is closed and doesn't accept new members.",
+    "code": "Code",
+    "copyLink": "Copy invitation link",
+    "linkCopied": "Link copied",
+    "linkNotCopied": "Couldn't copy it. Share the code instead.",
+    "membersTitle": "Members",
+    "searchMember": "Search members",
+    "administrator": "Runs the group",
+    "activate": "{{ name }} can predict",
+    "active": "Active",
+    "waiting": "Awaiting activation",
+    "activated": "{{ name }} can now predict",
+    "deactivated": "{{ name }} can no longer predict",
+    "addMember": "Add user",
+    "addMemberHint": "Search by name or email. They become active right away.",
+    "memberAdded": "{{ name }} was added to the group"
   }
 }

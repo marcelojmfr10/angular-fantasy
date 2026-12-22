@@ -34,7 +34,9 @@ describe('validation rules', () => {
 
   it('emailAddress', () => {
     expect(kinds(emailAddress, 'ana')).toEqual(['email']);
-    expect(kinds(emailAddress, 'ana@example.com')).toEqual([]);
+    expect(kinds(emailAddress, 'ana@example')).toEqual(['email']);
+    expect(kinds(emailAddress, ' ana@example.com ')).toEqual([]);
+    expect(kinds(emailAddress, 'iván.muñoz@example.com')).toEqual([]);
   });
 });
 
