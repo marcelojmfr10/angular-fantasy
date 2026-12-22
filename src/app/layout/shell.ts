@@ -14,6 +14,7 @@ import {
 } from '@mdi/js';
 import { AuthStore } from '../core/auth/auth-store';
 import { LANGUAGES, LanguageStore } from '../core/i18n/language-store';
+import { Realtime } from '../core/realtime/realtime';
 import { THEME_MODES, ThemeMode, ThemeStore } from '../core/theme/theme-store';
 import { Avatar } from '../shared/avatar';
 import { Icon } from '../shared/icon';
@@ -46,6 +47,7 @@ export class Shell {
   protected readonly auth = inject(AuthStore);
   protected readonly theme = inject(ThemeStore);
   protected readonly language = inject(LanguageStore);
+  protected readonly offline = inject(Realtime).offline;
   protected readonly themes = THEME_MODES;
   protected readonly themeIcons = THEME_ICONS;
   protected readonly languages = LANGUAGES;

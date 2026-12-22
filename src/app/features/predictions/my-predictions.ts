@@ -7,9 +7,11 @@ import { Prediction } from '../../core/api/models';
 import { AuthStore } from '../../core/auth/auth-store';
 import { errorCode } from '../../core/errors/error-key';
 import { DateFormats } from '../../core/i18n/date-formats';
+import { Realtime } from '../../core/realtime/realtime';
 import { confirm } from '../../shared/confirm-dialog';
 import { List } from '../../shared/list/list';
 import { Paged } from '../../shared/list/paged';
+import { Notifier } from '../../shared/notifier';
 import { GroupContext } from '../groups/group-context';
 import { nextCheck, Score } from './prediction-rules';
 import { PredictionRow } from './prediction-row';
@@ -41,6 +43,7 @@ export class MyPredictions {
   private readonly auth = inject(AuthStore);
   private readonly dates = inject(DateFormats);
   private readonly dialog = inject(MatDialog);
+  private readonly notifier = inject(Notifier);
   private readonly transloco = inject(TranslocoService);
   protected readonly context = inject(GroupContext);
 
@@ -83,6 +86,8 @@ export class MyPredictions {
       const timer = setInterval(() => this.now.set(Date.now()), 5000);
       onCleanup(() => clearInterval(timer));
     });
+    inject(Realtime).watchGroup(this.context.id, { match: () => this.predictions.reload() });
+    this.announceResults();
     // Al vencer un plazo, preguntar a la API qué sigue abierto.
     effect((onCleanup) => {
       const open = this.predictions.items().filter(({ isOpen }) => isOpen);
@@ -93,6 +98,25 @@ export class MyPredictions {
       if (wait === null) return;
       const timer = setTimeout(() => this.predictions.reload(), wait);
       onCleanup(() => clearTimeout(timer));
+    });
+  }
+
+  /** Un partido que termina sale de esta lista: decir por qué. */
+  private announceResults(): void {
+    let before = new Set<number>();
+    effect(() => {
+      const items = this.predictions.items();
+      const ended = items.filter((item) => before.has(item.id) && hasResult(item));
+      before = new Set(items.filter((item) => !hasResult(item)).map(({ id }) => id));
+      if (ended.length === 0) return;
+      const { local, visitor, goalsLocal, goalsVisitor } = ended[0].match;
+      this.notifier.show(ended.length === 1 ? 'predictions.final' : 'predictions.finals', {
+        local: local.name,
+        visitor: visitor.name,
+        goalsLocal,
+        goalsVisitor,
+        count: ended.length,
+      });
     });
   }
 

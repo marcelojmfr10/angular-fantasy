@@ -1,12 +1,14 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { Component, inject, input, numberAttribute } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Match, MemberPrediction } from '../../core/api/models';
 import { AuthStore } from '../../core/auth/auth-store';
 import { DateFormats } from '../../core/i18n/date-formats';
+import { Realtime } from '../../core/realtime/realtime';
 import { Avatar } from '../../shared/avatar';
 import { Fixture } from '../../shared/fixture';
+import { keepLatest } from '../../shared/keep-latest';
 import { List } from '../../shared/list/list';
 import { LoadState } from '../../shared/list/load-state';
 import { Paged } from '../../shared/list/paged';
@@ -96,11 +98,18 @@ export class MatchPredictions {
   readonly matchId = input.required({ transform: numberAttribute });
 
   protected readonly resource = httpResource<Match>(() => this.api.match(this.matchId()));
-  protected readonly match = computed(() =>
-    this.resource.hasValue() ? this.resource.value() : undefined,
-  );
+  protected readonly match = keepLatest(this.matchId, this.resource);
   protected readonly predictions = new Paged<MemberPrediction>(
     () => this.api.ofMatch(this.id(), this.matchId()),
     50,
   );
+
+  constructor() {
+    inject(Realtime).watchGroup(this.id, {
+      match: () => {
+        this.resource.reload();
+        this.predictions.reload();
+      },
+    });
+  }
 }

@@ -78,7 +78,8 @@
     "optional": "Opcional",
     "cancel": "Cancelar",
     "close": "Cerrar",
-    "loading": "Cargando"
+    "loading": "Cargando",
+    "offline": "Sin conexión. Reintentando…"
   },
   "account": {
     "menu": "Tu cuenta",
@@ -243,6 +244,8 @@
     "noResults": "Aquí verás tus puntos cuando termine el primer partido.",
     "everyone": "Pronósticos del grupo",
     "backToGroup": "Volver al grupo",
-    "none": "Sin pronóstico"
+    "none": "Sin pronóstico",
+    "final": "Final: {{ local }} {{ goalsLocal }} : {{ goalsVisitor }} {{ visitor }}",
+    "finals": "Terminaron {{ count }} partidos"
   }
 }

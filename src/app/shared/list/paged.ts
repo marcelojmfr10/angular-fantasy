@@ -36,13 +36,24 @@ export class Paged<T, P extends Page<T> = Page<T>> {
   readonly response = computed(() => this.shown().current);
   readonly items = computed(() => this.shown().current?.data ?? []);
   readonly meta = computed(() => this.shown().current?.meta);
-  readonly loading = this.resource.isLoading;
+  /** Una recarga con filas a la vista es silenciosa. */
+  readonly loading = computed(
+    () =>
+      this.resource.isLoading() && (this.resource.status() === 'loading' || !this.shown().current),
+  );
   readonly error = this.resource.error;
+
+  private reloadAgain = false;
 
   constructor(
     private readonly url: () => string | undefined,
     private readonly limit = 20,
   ) {
+    effect(() => {
+      if (this.resource.isLoading() || !this.reloadAgain) return;
+      this.reloadAgain = false;
+      this.resource.reload();
+    });
     // Al borrar lo último de la última página, retroceder.
     effect(() => {
       const meta = this.meta();
@@ -59,9 +70,12 @@ export class Paged<T, P extends Page<T> = Page<T>> {
         data: current.data.map((old) => (matches(old) ? item : old)),
       },
     }));
+    // Una recarga en curso pudo leer el valor anterior.
+    if (this.resource.isLoading()) this.reload();
   }
 
   reload(): void {
-    this.resource.reload();
+    // Durante la primera carga `reload()` no hace nada: se repite al terminar.
+    if (!this.resource.reload() && this.resource.isLoading()) this.reloadAgain = true;
   }
 }
