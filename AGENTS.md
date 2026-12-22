@@ -6,7 +6,7 @@ Guía para agentes de código. La documentación para personas está en `README.
 
 Cliente Angular de la API NestJS `C:\dev\nest\fantasy-api` (contratos en su `README.md` y en `/docs`). No modificar ese repositorio desde aquí.
 
-Antes de dar algo por terminado: `npm run build`, `npm run lint`, `npm run format:check` y `npm test -- --watch=false`.
+Antes de dar algo por terminado: `npm run e2e` (con `npm run e2e:api` en marcha), `npm run build`, `npm run lint`, `npm run format:check` y `npm test -- --watch=false`.
 
 ## Dónde está cada cosa
 
@@ -19,6 +19,9 @@ Antes de dar algo por terminado: `npm run build`, `npm run lint`, `npm run forma
 | Error de la API a clave de traducción | `src/app/core/errors/error-key.ts` |
 | Idioma y textos | `src/app/core/i18n/`, `src/i18n/*.json` |
 | Tema y colores | `src/app/core/theme/`, `src/styles.scss`, `public/preferences-init.js` |
+| Campos, validación y envío de formularios | `src/app/shared/forms/` (`submission()`, `requiredText()`, `strongPassword()`) |
+| Cuenta y perfil | `src/app/features/auth/`, `src/app/features/profile/` |
+| e2e (API real, Mailpit, axe) | `e2e/` (`createUser()`, `signIn()`, `checkLooks()`) |
 | Marcador (resultado o editable), iconos | `src/app/shared/` |
 | Cabecera y menús | `src/app/layout/shell.ts` |
 
@@ -27,6 +30,8 @@ Antes de dar algo por terminado: `npm run build`, `npm run lint`, `npm run forma
 - Todo texto visible sale de `src/i18n`, en los dos idiomas (una prueba compara las claves).
 - Colores: solo variables `--mat-sys-*` y `--board-*`, nunca valores fijos en componentes. El marcador es igual en los dos temas y es el único elemento llamativo.
 - `localStorage` solo a través de `core/storage.ts`. Sus claves se repiten en `preferences-init.js`: cambiarlas juntas.
+- Formularios con Signal Forms: `submission(error, run)` para enviar, `<app-form-error>` para el fallo de la API y `<app-field-error>` dentro de `<mat-error>`. Las reglas de validación repiten las de los DTO de la API.
+- Toda pantalla nueva pasa por `checkLooks()` en una prueba e2e. Tras navegar, esperar el título antes de rellenar campos.
 - Un 401 sin código `ERRxxx` cierra la sesión (interceptor); con código es un error del formulario.
 - El rol guardado solo decide qué se muestra: los permisos los aplica la API.
 - Sin desborde horizontal desde 320 px y sin errores de axe en claro y oscuro.
