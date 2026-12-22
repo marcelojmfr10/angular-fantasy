@@ -1,0 +1,93 @@
+:host {
+  display: inline-block;
+}
+
+.board {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--board-edge);
+  border-radius: 6px;
+  background: var(--board);
+  color: var(--board-text);
+}
+
+.side {
+  display: flex;
+  align-items: center;
+}
+
+.digit {
+  width: 1.05em;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--board-digit);
+  font-family: inherit;
+  font-size: var(--digit-size, 2.75rem);
+  font-stretch: 62%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  text-align: center;
+
+  &::placeholder {
+    color: var(--board-digit);
+    opacity: 0.65;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--board-digit);
+    outline-offset: 0;
+  }
+}
+
+.colon {
+  margin-inline: 0.125em;
+  font-size: calc(var(--digit-size, 2.75rem) * 0.7);
+  font-weight: 600;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--board-control);
+  color: var(--board-text);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--board-control-hover);
+  }
+  &:focus-visible {
+    outline-color: var(--board-digit);
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+// Pantallas muy angostas: los dos lados siguen cabiendo en una línea.
+@media (max-width: 22.5rem) {
+  button {
+    width: 2.25rem;
+  }
+}
+
+// Solo se mueve el dígito que cambia (el `@for` con `track` recrea ese elemento).
+.flip {
+  animation: flip 0.35s ease-out;
+}
+
+@keyframes flip {
+  from {
+    transform: rotateX(-80deg);
+    opacity: 0.2;
+  }
+}

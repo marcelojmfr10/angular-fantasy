@@ -1,0 +1,38 @@
+<ng-container *transloco="let t; prefix: 'home'">
+  <section class="intro">
+    <h1>{{ t('title') }}</h1>
+    <p>{{ t('intro') }}</p>
+  </section>
+
+  <section class="trial" aria-labelledby="trial-title">
+    <h2 id="trial-title">{{ t('try') }}</h2>
+    <div class="match">
+      <span class="team">{{ t('local') }}</span>
+      <span class="team">{{ t('visitor') }}</span>
+      <app-scoreboard
+        editable
+        [disabled]="result() !== null"
+        [localName]="t('local')"
+        [visitorName]="t('visitor')"
+        [(local)]="local"
+        [(visitor)]="visitor"
+      />
+    </div>
+    <div class="outcome" aria-live="polite">
+      @if (result(); as final) {
+        <span>{{ t('final') }}</span>
+        <app-scoreboard
+          class="final"
+          [localName]="t('local')"
+          [visitorName]="t('visitor')"
+          [local]="final.local"
+          [visitor]="final.visitor"
+        />
+        <strong [class.hit]="hit()">{{ t(hit() ? 'hit' : 'miss') }}</strong>
+      }
+    </div>
+    <button matButton="filled" type="button" [disabled]="!ready()" (click)="toggle()">
+      {{ t(result() ? 'again' : 'play') }}
+    </button>
+  </section>
+</ng-container>

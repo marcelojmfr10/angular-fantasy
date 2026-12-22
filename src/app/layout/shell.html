@@ -1,0 +1,65 @@
+<ng-container *transloco="let t">
+  <button type="button" class="skip" (click)="content.focus()">{{ t('nav.skip') }}</button>
+
+  <header>
+    <a class="brand" routerLink="/">Fantasy</a>
+    <button
+      matIconButton
+      type="button"
+      [matMenuTriggerFor]="themeMenu"
+      [attr.aria-label]="t('theme.label')"
+    >
+      <app-icon [path]="themeIcons[theme.mode()]" />
+    </button>
+    <button
+      matIconButton
+      type="button"
+      [matMenuTriggerFor]="languageMenu"
+      [attr.aria-label]="t('language.label')"
+    >
+      <app-icon [path]="mdiTranslate" />
+    </button>
+  </header>
+
+  <mat-menu #themeMenu xPosition="before">
+    @for (mode of themes; track mode) {
+      <button
+        mat-menu-item
+        role="menuitemradio"
+        [attr.aria-checked]="theme.mode() === mode"
+        (click)="theme.set(mode)"
+      >
+        <span class="option">
+          <app-icon [path]="themeIcons[mode]" />
+          {{ t('theme.' + mode) }}
+          @if (theme.mode() === mode) {
+            <app-icon class="check" [path]="mdiCheck" />
+          }
+        </span>
+      </button>
+    }
+  </mat-menu>
+
+  <mat-menu #languageMenu xPosition="before">
+    @for (code of languages; track code) {
+      <button
+        mat-menu-item
+        role="menuitemradio"
+        [attr.lang]="code"
+        [attr.aria-checked]="language.current() === code"
+        (click)="language.set(code)"
+      >
+        <span class="option">
+          {{ t('language.' + code) }}
+          @if (language.current() === code) {
+            <app-icon class="check" [path]="mdiCheck" />
+          }
+        </span>
+      </button>
+    }
+  </mat-menu>
+
+  <main #content tabindex="-1">
+    <router-outlet />
+  </main>
+</ng-container>
