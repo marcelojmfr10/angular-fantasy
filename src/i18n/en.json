@@ -1,0 +1,60 @@
+{
+  "nav": { "home": "Home", "main": "Main navigation", "skip": "Skip to content" },
+  "theme": { "label": "Theme", "system": "Match system", "light": "Light", "dark": "Dark" },
+  "language": { "label": "Language", "es": "Español", "en": "English" },
+  "score": {
+    "prediction": "Prediction",
+    "goals": "{{ team }} goals",
+    "more": "Add a goal for {{ team }}",
+    "less": "Remove a goal from {{ team }}"
+  },
+  "home": {
+    "title": "Call the exact score",
+    "intro": "Start a group with your friends, predict every match of the tournament and earn 10 points each time you get the score right.",
+    "try": "Give it a try",
+    "local": "Guatemala",
+    "visitor": "Panama",
+    "play": "Show result",
+    "again": "Try again",
+    "final": "Final score",
+    "hit": "Exact score: 10 points.",
+    "miss": "0 points. Only the exact score counts."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The link may be incomplete, or the page no longer exists.",
+    "back": "Go to home"
+  },
+  "errors": {
+    "network": "Can't reach the server. Check your connection and try again.",
+    "invalid": "Some of the information isn't valid. Check it and try again.",
+    "session": "Your session ended. Sign in again.",
+    "forbidden": "You don't have permission to do this.",
+    "tooLarge": "The image is over the 2 MB limit.",
+    "tooMany": "Too many attempts in a row. Wait a minute and try again.",
+    "unavailable": "This service isn't available right now. Try again later.",
+    "unexpected": "Something failed on the server. Try again in a few minutes.",
+    "ERR001": "This record doesn't exist or was deleted.",
+    "ERR002": "It can't be deleted because other data depends on it.",
+    "ERR003": "A record with this information already exists.",
+    "ERR004": "Choose a valid country.",
+    "ERR005": "Choose a valid team.",
+    "ERR006": "The email or password is incorrect.",
+    "ERR007": "Account locked after several failed attempts. Wait 5 minutes.",
+    "ERR008": "Confirm your email before signing in.",
+    "ERR009": "Choose an active tournament.",
+    "ERR010": "The home team must be enrolled in the tournament.",
+    "ERR011": "The away team must be enrolled in the tournament and differ from the home team.",
+    "ERR012": "This match isn't part of the group's tournament.",
+    "ERR013": "Choose a valid user.",
+    "ERR014": "This group doesn't exist.",
+    "ERR015": "This person isn't in the group.",
+    "ERR016": "This prediction doesn't exist.",
+    "ERR017": "The code doesn't match any active group.",
+    "ERR018": "This match no longer accepts predictions.",
+    "ERR019": "The group administrator must activate you before you can predict.",
+    "ERR020": "The link expired or was already used. Request a new one.",
+    "ERR021": "Other people's predictions are visible 10 minutes before the match.",
+    "ERR022": "Only group members can see its predictions."
+  }
+}

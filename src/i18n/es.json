@@ -1,0 +1,60 @@
+{
+  "nav": { "home": "Inicio", "main": "Navegación principal", "skip": "Saltar al contenido" },
+  "theme": { "label": "Tema", "system": "Como el sistema", "light": "Claro", "dark": "Oscuro" },
+  "language": { "label": "Idioma", "es": "Español", "en": "English" },
+  "score": {
+    "prediction": "Pronóstico",
+    "goals": "Goles de {{ team }}",
+    "more": "Sumar un gol a {{ team }}",
+    "less": "Quitar un gol a {{ team }}"
+  },
+  "home": {
+    "title": "Acierta el marcador exacto",
+    "intro": "Forma un grupo con tus amigos, pronostica cada partido del torneo y suma 10 puntos cuando aciertes el resultado.",
+    "try": "Haz una prueba",
+    "local": "Guatemala",
+    "visitor": "Panamá",
+    "play": "Ver resultado",
+    "again": "Probar otra vez",
+    "final": "Resultado final",
+    "hit": "Marcador exacto: 10 puntos.",
+    "miss": "0 puntos. Solo cuenta el marcador exacto."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "text": "El enlace puede estar incompleto o la página ya no existe.",
+    "back": "Ir al inicio"
+  },
+  "errors": {
+    "network": "No hay conexión con el servidor. Revisa tu internet y vuelve a intentarlo.",
+    "invalid": "Hay datos que no son válidos. Revísalos y vuelve a intentarlo.",
+    "session": "Tu sesión terminó. Inicia sesión de nuevo.",
+    "forbidden": "No tienes permiso para hacer esto.",
+    "tooLarge": "La imagen supera el máximo de 2 MB.",
+    "tooMany": "Demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo.",
+    "unavailable": "Este servicio no está disponible ahora. Inténtalo más tarde.",
+    "unexpected": "Algo falló en el servidor. Inténtalo de nuevo en unos minutos.",
+    "ERR001": "Este registro no existe o fue eliminado.",
+    "ERR002": "No se puede eliminar porque tiene datos relacionados.",
+    "ERR003": "Ya existe un registro con esos datos.",
+    "ERR004": "Elige un país válido.",
+    "ERR005": "Elige un equipo válido.",
+    "ERR006": "El correo o la contraseña no son correctos.",
+    "ERR007": "Cuenta bloqueada por varios intentos fallidos. Espera 5 minutos.",
+    "ERR008": "Confirma tu correo antes de iniciar sesión.",
+    "ERR009": "Elige un torneo activo.",
+    "ERR010": "El equipo local debe estar inscrito en el torneo.",
+    "ERR011": "El visitante debe estar inscrito en el torneo y ser distinto del local.",
+    "ERR012": "Este partido no existe en el torneo del grupo.",
+    "ERR013": "Elige un usuario válido.",
+    "ERR014": "Este grupo no existe.",
+    "ERR015": "Esta persona no pertenece al grupo.",
+    "ERR016": "Este pronóstico no existe.",
+    "ERR017": "El código no corresponde a ningún grupo activo.",
+    "ERR018": "Este partido ya no admite pronósticos.",
+    "ERR019": "El administrador del grupo debe activarte para que puedas pronosticar.",
+    "ERR020": "El enlace venció o ya se usó. Solicita uno nuevo.",
+    "ERR021": "Los pronósticos de los demás se ven 10 minutos antes del partido.",
+    "ERR022": "Solo los miembros del grupo pueden ver sus pronósticos."
+  }
+}
