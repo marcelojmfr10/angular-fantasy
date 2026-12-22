@@ -153,3 +153,29 @@ test('miembro por activar, persona ajena y torneo sin partidos', async ({ page, 
   await page.getByRole('tab', { name: 'Posiciones' }).click();
   await expect(page.getByText('Habrá posiciones cuando')).toBeVisible();
 });
+
+test('volver al marcador anterior durante el guardado no se pierde', async ({ page, request }) => {
+  const { tournament, local, visitor } = await createMatch(request, 60 * MINUTE);
+  const user = await createUser(request);
+  const group = await createGroup(request, user, tournament.id);
+  await signIn(page, user);
+  await page.goto(`/groups/${group.id}`);
+  const goals = page.getByLabel(`Goles de ${local.name}`);
+  await goals.fill('1');
+  await page.getByLabel(`Goles de ${visitor.name}`).fill('0');
+  await page.getByRole('button', { name: 'Guardar pronóstico' }).click();
+  await expect(page.getByText('Guardado', { exact: true })).toBeVisible();
+
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route(/\/predictions\/\d+$/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await goals.fill('2');
+  await page.getByRole('button', { name: 'Guardar pronóstico' }).click();
+  await goals.fill('1');
+  release();
+  await expect(page.getByRole('button', { name: 'Guardar pronóstico' })).toBeEnabled();
+  await expect(goals).toHaveValue('1');
+});

@@ -133,3 +133,27 @@ test('un token rechazado por la API cierra la sesión', async ({ page, request }
   await page.goto('/profile');
   await expect(page).toHaveURL(/\/login\?returnUrl=/);
 });
+
+test('cerrar la sesión en otra pestaña saca de lo privado', async ({ page, context, request }) => {
+  await signIn(page, await createUser(request));
+  await page.goto('/profile');
+  await expect(page.getByLabel('Apellido', { exact: true })).toHaveValue('Prueba');
+  const other = await context.newPage();
+  await other.goto('/');
+  await other.getByRole('button', { name: 'Tu cuenta' }).click();
+  await other.getByRole('menuitem', { name: 'Cerrar sesión' }).click();
+  await expect(page).toHaveURL(/\/login\?returnUrl=%2Fprofile$/);
+});
+
+test('una sesión vencida no estorba en el enlace de recuperación', async ({ page, request }) => {
+  await signIn(page, await createUser(request));
+  await page.evaluate(() => {
+    const session = JSON.parse(localStorage.getItem('fantasy.session')!);
+    localStorage.setItem('fantasy.session', JSON.stringify({ ...session, token: 'vencido' }));
+  });
+  const rejected = page.waitForResponse((response) => response.url().endsWith('/users/me'));
+  await page.goto('/reset-password?token=x');
+  expect((await rejected).status()).toBe(401);
+  await expect(page.getByRole('link', { name: 'Iniciar sesión' }).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/reset-password/);
+});
