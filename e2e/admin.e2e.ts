@@ -86,6 +86,11 @@ test('torneo: crear, inscribir equipos y publicar un partido', async ({ page, re
 
   await page.getByRole('tab', { name: 'Partidos' }).click();
   await page.getByRole('link', { name: 'Crear partido' }).click();
+  // Borrar una parte de la fecha la deja incompleta.
+  await page.getByLabel('Fecha y hora').fill('2031-06-14T19:30');
+  await page.getByLabel('Fecha y hora').press('Backspace');
+  await page.getByRole('combobox', { name: 'Local' }).focus();
+  await expect(page.getByText('Completa la fecha y la hora')).toBeVisible();
   await page.getByLabel('Fecha y hora').fill('2031-06-14T19:30');
   for (const field of ['Local', 'Visitante']) {
     await page.getByRole('combobox', { name: field }).click();
@@ -134,9 +139,12 @@ test('resultado: cerrar, corregir y reabrir', async ({ page, request }) => {
   await expect(page.getByText('Partido reabierto')).toBeVisible();
   expect(await points()).toBeNull();
 
+  // Guardar la fecha conserva un resultado a medio escribir.
+  await page.getByLabel(`Goles de ${local.name}`).fill('4');
   await page.getByLabel('Fecha y hora').fill('2031-06-14T19:30');
   await page.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(page.getByText(/14 de junio/)).toBeVisible();
+  await expect(page.getByLabel(`Goles de ${local.name}`)).toHaveValue('4');
 
   await page.getByRole('button', { name: 'Eliminar partido' }).click();
   await accept(page, 'Eliminar partido');
@@ -159,6 +167,11 @@ test('solo un ADMIN entra; ve torneos y usuarios', async ({ page, request }) => 
   await expect(page.getByRole('listitem')).toHaveCount(1);
   await expect(page.getByRole('listitem')).toContainText(user.email);
   await checkLooks(page, 'users');
+  // Borrar la búsqueda no quita el campo ni el foco.
+  await page.getByLabel('Buscar usuario').press('Control+A');
+  await page.getByLabel('Buscar usuario').press('Delete');
+  await expect(page.getByRole('listitem').nth(5)).toBeVisible();
+  await expect(page.getByLabel('Buscar usuario')).toBeFocused();
   await page.getByRole('tab', { name: 'Torneos' }).click();
   await expect(page.getByRole('link', { name: 'Crear torneo' })).toBeVisible();
   await checkLooks(page, 'tournaments');

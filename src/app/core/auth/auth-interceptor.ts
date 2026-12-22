@@ -5,6 +5,7 @@ import { catchError, throwError } from 'rxjs';
 import { API_URL } from '../api/api-url';
 import { errorCode } from '../errors/error-key';
 import { AuthStore } from './auth-store';
+import { leaveIfProtected } from './guards';
 
 /**
  * Agrega el token solo a la API. Un 401 sin código de dominio significa que el token ya no sirve:
@@ -25,7 +26,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
       // Una respuesta tardía de una sesión anterior no cierra la nueva.
       if (rejected && auth.token() === token) {
         auth.logout();
-        void router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
+        leaveIfProtected(router);
       }
       return throwError(() => error);
     }),

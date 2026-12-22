@@ -17,6 +17,8 @@ import { AuthStore } from '../auth/auth-store';
 export const BURST_MS = 300;
 /** Un corte más breve no se muestra. */
 export const OFFLINE_AFTER_MS = 3000;
+/** Si la suscripción tarda más, algo pudo cambiar entre la carga por REST y ella. */
+export const SLOW_MS = 500;
 const RETRY_MS = 2000;
 
 type Token = () => string | null;
@@ -54,6 +56,8 @@ export class Realtime {
   private readonly url = `${new URL(inject(API_URL), inject(DOCUMENT).location.origin).origin}/realtime`;
 
   private readonly groups = new Map<number, Set<GroupListeners>>();
+  /** Cuándo se pidió cada suscripción aún sin confirmar. */
+  private readonly requested = new Map<number, number>();
   private readonly mine = new Set<() => void>();
   private readonly pending = new Set<() => void>();
   private flushTimer: ReturnType<typeof setTimeout> | undefined;
@@ -62,6 +66,7 @@ export class Realtime {
 
   private socket: Socket | undefined;
   private opening = false;
+  private startedAt = 0;
   private destroyed = false;
   /** Hubo un corte: al volver hay que recargar. */
   private missed = false;
@@ -74,7 +79,10 @@ export class Realtime {
     const token = computed(() => this.auth.token());
     effect(() => {
       token();
-      if (!first) this.socket?.disconnect().connect();
+      if (!first && this.socket) {
+        this.missed = true;
+        this.socket.disconnect().connect();
+      }
       first = false;
     });
     inject(DestroyRef).onDestroy(() => {
@@ -113,6 +121,7 @@ export class Realtime {
       return;
     }
     this.groups.set(id, new Set([listeners]));
+    this.requested.set(id, Date.now());
     // Sin conexión no se envía: al conectar se suscriben todos.
     if (this.socket?.connected) this.subscribe(id);
     void this.start();
@@ -125,12 +134,14 @@ export class Realtime {
     current?.delete(listeners);
     if (current?.size !== 0) return;
     this.groups.delete(id);
+    this.requested.delete(id);
     if (this.socket?.connected) this.socket.emit('unsubscribeGroup', { groupId: id });
   }
 
   private async start(): Promise<void> {
     if (this.socket || this.opening) return;
     this.opening = true;
+    this.startedAt ||= Date.now();
     try {
       const socket = await this.open(this.url, this.auth.token);
       if (this.destroyed) return;
@@ -152,9 +163,11 @@ export class Realtime {
       this.offlineTimer = undefined;
       this.down.set(false);
       const missed = this.missed;
+      const slow = this.startedAt > 0 && Date.now() - this.startedAt > SLOW_MS;
       this.missed = false;
+      this.startedAt = 0;
       for (const id of this.groups.keys()) this.subscribe(id, missed);
-      if (missed) this.notify([...this.mine]);
+      if (missed || slow) this.notify([...this.mine]);
     });
     socket.on('connect_error', () => {
       this.lost();
@@ -173,10 +186,12 @@ export class Realtime {
     socket.on('groupsChanged', () => this.notify([...this.mine]));
   }
 
-  /** Con `missed`, recarga cuando la suscripción ya está activa, para no dejar un hueco. */
+  /** Tras un corte o una espera, recarga cuando la suscripción ya está activa: sin huecos. */
   private subscribe(id: number, missed = false): void {
     this.socket?.emit('subscribeGroup', { groupId: id }, () => {
-      if (!missed) return;
+      const slow = Date.now() - (this.requested.get(id) ?? Date.now()) > SLOW_MS;
+      this.requested.delete(id);
+      if (!missed && !slow) return;
       for (const { match, members } of this.groups.get(id) ?? []) this.notify([match, members]);
     });
   }

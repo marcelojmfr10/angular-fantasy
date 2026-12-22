@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -10,6 +10,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { Match, TeamSummary } from '../../core/api/models';
 import { FieldError } from '../../shared/forms/field-error';
+import { followSource } from '../../shared/forms/follow-source';
 import { FormError } from '../../shared/forms/form-error';
 import { submission } from '../../shared/forms/form-tools';
 import { Notifier } from '../../shared/notifier';
@@ -109,7 +110,7 @@ export class MatchForm {
     return [...missing, ...teams];
   });
   protected readonly error = signal<unknown>(null);
-  private readonly model = linkedSignal(() => {
+  private readonly model = followSource(() => {
     const match = this.match();
     return {
       date: match ? toLocalInput(match.date) : '',

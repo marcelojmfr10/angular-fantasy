@@ -1,22 +1,49 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { APIRequestContext, expect, Page, test as base } from '@playwright/test';
+import {
+  APIRequestContext,
+  BrowserContext,
+  BrowserContextOptions,
+  expect,
+  Page,
+  test as base,
+} from '@playwright/test';
+
+interface Fixtures {
+  consoleErrors: string[];
+  /** Otra persona: sesión y almacenamiento propios, con la misma vigilancia de la consola. */
+  openPage: (options?: BrowserContextOptions) => Promise<Page>;
+}
+
+function watchConsole(context: BrowserContext, errors: string[]): void {
+  context.on('weberror', (failure) => errors.push(String(failure.error())));
+  context.on('console', (message) => {
+    // Chrome anota así cada respuesta 4xx o 5xx, también las que la prueba provoca.
+    const isHttp = message.text().startsWith('Failed to load resource');
+    if (message.type() === 'error' && !isHttp) errors.push(message.text());
+  });
+}
 
 /** `test` que además falla si la aplicación deja errores en la consola. */
-export const test = base.extend<{ cleanConsole: void }>({
-  cleanConsole: [
+export const test = base.extend<Fixtures>({
+  consoleErrors: [
     async ({ context }, use) => {
       const errors: string[] = [];
-      context.on('weberror', (failure) => errors.push(String(failure.error())));
-      context.on('console', (message) => {
-        // Chrome anota así cada respuesta 4xx o 5xx, también las que la prueba provoca.
-        const isHttp = message.text().startsWith('Failed to load resource');
-        if (message.type() === 'error' && !isHttp) errors.push(message.text());
-      });
-      await use();
+      watchConsole(context, errors);
+      await use(errors);
       expect(errors, 'errores en la consola').toEqual([]);
     },
     { auto: true },
   ],
+  openPage: async ({ browser, consoleErrors }, use) => {
+    const contexts: BrowserContext[] = [];
+    await use(async (options) => {
+      const context = await browser.newContext(options);
+      contexts.push(context);
+      watchConsole(context, consoleErrors);
+      return context.newPage();
+    });
+    for (const context of contexts) await context.close();
+  },
 });
 
 export const API = 'http://localhost:3001/api';

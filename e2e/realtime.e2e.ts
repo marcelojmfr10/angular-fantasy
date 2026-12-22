@@ -47,7 +47,7 @@ test('un resultado llega solo a posiciones y pronósticos', async ({ page, conte
   await expect(standings.getByRole('row', { name: /Ana Prueba/ })).toContainText('10');
 });
 
-test('activación, miembros y grupos nuevos llegan solos', async ({ page, browser, request }) => {
+test('activación, miembros y grupos nuevos llegan solos', async ({ page, openPage, request }) => {
   const { tournament, local } = await createMatch(request, HOUR);
   const [owner, guest] = [await createUser(request, 'Dora'), await createUser(request, 'Iván')];
   const group = await createGroup(request, owner, tournament.id);
@@ -65,7 +65,7 @@ test('activación, miembros y grupos nuevos llegan solos', async ({ page, browse
   await link.click();
   await expect(page.getByLabel(`Goles de ${local.name}`)).toBeDisabled();
 
-  const ownerPage = await (await browser.newContext()).newPage();
+  const ownerPage = await openPage();
   await signIn(ownerPage, owner);
   await ownerPage.goto(`/groups/${group.id}/members`);
   await ownerPage.getByRole('switch', { name: 'Iván' }).click();

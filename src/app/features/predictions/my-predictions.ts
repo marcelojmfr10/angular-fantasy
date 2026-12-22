@@ -20,6 +20,9 @@ import { PredictionsApi } from './predictions-api';
 const hasResult = ({ match }: Prediction) =>
   match.goalsLocal !== null && match.goalsVisitor !== null;
 
+const sameScore = (a: Score, b: Score) =>
+  a.goalsLocal === b.goalsLocal && a.goalsVisitor === b.goalsVisitor;
+
 /** Copia con la entrada cambiada; `undefined` la quita. */
 function withEntry<T>(
   all: Readonly<Record<number, T>>,
@@ -77,9 +80,16 @@ export class MyPredictions {
   protected readonly errors = signal<Readonly<Record<number, unknown>>>({});
   protected readonly now = signal(Date.now());
 
-  readonly hasDrafts = computed(() =>
-    this.predictions.items().some(({ id, isOpen }) => isOpen && this.drafts()[id] !== undefined),
-  );
+  /** Cuenta también los de partidos ocultos por la búsqueda; no los de partidos ya cerrados. */
+  readonly hasDrafts = computed(() => {
+    const closed = new Set(
+      this.predictions
+        .items()
+        .filter(({ isOpen }) => !isOpen)
+        .map(({ id }) => id),
+    );
+    return Object.keys(this.drafts()).some((id) => !closed.has(Number(id)));
+  });
 
   constructor() {
     effect((onCleanup) => {
@@ -91,6 +101,8 @@ export class MyPredictions {
     // Al vencer un plazo, preguntar a la API qué sigue abierto.
     effect((onCleanup) => {
       const open = this.predictions.items().filter(({ isOpen }) => isOpen);
+      // Si la consulta falla, la lista no cambia: hay que volver a programarla igual.
+      this.predictions.error();
       const wait = nextCheck(
         open.map(({ match }) => match.date),
         Date.now(),
@@ -126,8 +138,8 @@ export class MyPredictions {
 
   protected edit(prediction: Prediction, draft: Score): void {
     this.setError(prediction.id, undefined);
-    const same =
-      draft.goalsLocal === prediction.goalsLocal && draft.goalsVisitor === prediction.goalsVisitor;
+    // Durante el guardado, lo guardado está a punto de cambiar: el borrador se conserva siempre.
+    const same = !this.saving().has(prediction.id) && sameScore(draft, prediction);
     this.setDraft(prediction.id, same ? undefined : draft);
   }
 
@@ -140,9 +152,12 @@ export class MyPredictions {
       const saved = await firstValueFrom(this.api.save(id, sent));
       this.predictions.replace((item) => item.id === id, saved);
       // Si siguió escribiendo mientras se guardaba, ese borrador se conserva.
-      if (this.drafts()[id] === sent) this.setDraft(id, undefined);
+      this.dropDraft(id, sent);
+      this.dropDraft(id, saved);
     } catch (failure) {
       this.setError(id, failure);
+      const current = this.predictions.items().find((item) => item.id === id);
+      if (current) this.dropDraft(id, current);
       if (errorCode(failure) === 'ERR018') this.predictions.reload();
       if (errorCode(failure) === 'ERR019') this.context.membership.reload();
     } finally {
@@ -159,6 +174,12 @@ export class MyPredictions {
       text: t('unsavedText'),
       action: t('leave'),
     });
+  }
+
+  /** Quita el borrador si dice lo mismo que `score`. */
+  private dropDraft(id: number, score: Score): void {
+    const draft = this.drafts()[id];
+    if (draft && sameScore(draft, score)) this.setDraft(id, undefined);
   }
 
   private setDraft(id: number, draft: Score | undefined): void {

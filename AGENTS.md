@@ -30,10 +30,12 @@ Antes de dar algo por terminado: `npm run e2e` (con `npm run e2e:api` en marcha)
 | Conservar el último valor si falla una recarga | `src/app/shared/keep-latest.ts` |
 | Administración (`/admin`, solo ADMIN) | `src/app/features/admin/` (`admin.routes.ts`, `AdminApi`, `match-result.ts` para cerrar partidos) |
 | Buscar y elegir en una lista de la API | `src/app/shared/forms/finder.ts` |
+| Formulario que sigue a sus datos sin pisar lo editado | `src/app/shared/forms/follow-source.ts` |
+| Recarga que no se pierde durante la primera carga | `src/app/shared/reloader.ts` |
 | Listas paginadas, carga y reintento | `src/app/shared/list/` (`Paged`, `<app-list>`, `<app-load-state>`) |
 | Avisos y confirmaciones | `src/app/shared/notifier.ts`, `confirm-dialog.ts` |
 | Imagen de grupo, torneo o equipo; subida | `src/app/shared/emblem.ts`, `forms/image-field.ts`, `forms/form-data.ts` |
-| e2e (API real, Mailpit, axe) | `e2e/` (`test`, `createUser()`, `createMatch()`, `createGroup()`, `signIn()`, `checkLooks()`) |
+| e2e (API real, Mailpit, axe) | `e2e/` (`test`, `createUser()`, `createMatch()`, `createGroup()`, `openPage()` para otra persona, `signIn()`, `checkLooks()`) |
 | Marcador (resultado o editable), iconos | `src/app/shared/` |
 | Cabecera y menús | `src/app/layout/shell.ts` |
 
@@ -55,6 +57,7 @@ Antes de dar algo por terminado: `npm run e2e` (con `npm run e2e:api` en marcha)
 - Las e2e importan `test` de `e2e/support.ts`, que falla ante errores de consola. Pruebas cortas e independientes: corren en paralelo.
 - Toda pantalla nueva pasa por `checkLooks()` en una prueba e2e. Tras navegar, esperar el título antes de rellenar campos.
 - Un 401 sin código `ERRxxx` cierra la sesión (interceptor); con código es un error del formulario.
+- Al perder la sesión solo se sale de las rutas con `authGuard` (`leaveIfProtected()`); las públicas siguen. Si otra pestaña cambia de cuenta, la app se recarga.
 - El rol guardado solo decide qué se muestra: los permisos los aplica la API.
 - Sin desborde horizontal desde 320 px y sin errores de axe en claro y oscuro.
 

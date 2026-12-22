@@ -3,7 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import type { Socket } from 'socket.io-client';
 import { API_URL } from '../api/api-url';
 import { AuthStore } from '../auth/auth-store';
-import { BURST_MS, GroupListeners, OFFLINE_AFTER_MS, OPEN_SOCKET, Realtime } from './realtime';
+import {
+  BURST_MS,
+  GroupListeners,
+  OFFLINE_AFTER_MS,
+  OPEN_SOCKET,
+  Realtime,
+  SLOW_MS,
+} from './realtime';
 
 class FakeSocket {
   connected = false;
@@ -120,6 +127,20 @@ describe('Realtime', () => {
     for (const listener of [listeners.match, listeners.members, mine]) {
       expect(listener).toHaveBeenCalledOnce();
     }
+  });
+
+  it('reloads after a slow first connection: something may have changed meanwhile', async () => {
+    const { socket, open, watch, settle } = await setup();
+    open.mockImplementation(async () => {
+      await new Promise((done) => setTimeout(done, SLOW_MS + 1));
+      return socket as unknown as Socket;
+    });
+    const match = vi.fn();
+    watch(() => 1, { match });
+    TestBed.tick();
+    await vi.advanceTimersByTimeAsync(SLOW_MS + 1);
+    await settle();
+    expect(match).toHaveBeenCalledOnce();
   });
 
   it('shows a cut only when it lasts', async () => {

@@ -4,12 +4,12 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Paged } from './paged';
 
-function setup() {
+function setup(startAtEnd = false) {
   TestBed.configureTestingModule({
     providers: [provideHttpClient(), provideHttpClientTesting()],
   });
   const url = signal<string | undefined>('/things');
-  const list = TestBed.runInInjectionContext(() => new Paged<string>(url, 2));
+  const list = TestBed.runInInjectionContext(() => new Paged<string>(url, 2, startAtEnd));
   const backend = TestBed.inject(HttpTestingController);
   const reply = async (address: string, data: string[], page = 1, total = 5) => {
     TestBed.tick();
@@ -63,6 +63,20 @@ describe('Paged', () => {
     TestBed.tick();
     expect(list.items()).toEqual([]);
     await reply('/others?page=1&limit=2', ['o'], 1, 1);
+  });
+
+  it('can start at the last page, also after a search', async () => {
+    const { list, reply } = setup(true);
+    await reply('/things?page=1&limit=2', ['a', 'b']);
+    await reply('/things?page=3&limit=2', ['e'], 3);
+    expect(list.items()).toEqual(['e']);
+    list.page.set(2);
+    await reply('/things?page=2&limit=2', ['c', 'd'], 2);
+    expect(list.page()).toBe(2);
+    list.filter.set('x');
+    await reply('/things?page=1&limit=2&filter=x', ['x'], 1, 3);
+    await reply('/things?page=2&limit=2&filter=x', ['y'], 2, 3);
+    expect(list.items()).toEqual(['y']);
   });
 
   it('steps back when the current page no longer exists', async () => {

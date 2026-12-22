@@ -73,7 +73,7 @@ test('imagen: rechaza archivos inválidos y explica si no hay almacenamiento', a
   await expect(page.getByRole('alert').getByText('no está disponible')).toBeVisible();
 });
 
-test('unirse por enlace y ser activado por el administrador', async ({ browser, request }) => {
+test('unirse por enlace y ser activado por el administrador', async ({ openPage, request }) => {
   const [tournament, owner] = [await createTournament(request), await createUser(request, 'Dora')];
   const guest = await createUser(request, 'Iván');
   const group = await post(request, owner, '/groups', {
@@ -81,7 +81,7 @@ test('unirse por enlace y ser activado por el administrador', async ({ browser, 
     tournamentId: tournament.id,
   });
 
-  const guestPage = await (await browser.newContext()).newPage();
+  const guestPage = await openPage();
   await guestPage.goto(`/groups/join?code=${group.code}`);
   await expect(guestPage).toHaveURL(/\/login\?returnUrl=/);
   await guestPage.getByLabel('Correo', { exact: true }).fill(guest.email);
@@ -103,7 +103,7 @@ test('unirse por enlace y ser activado por el administrador', async ({ browser, 
   await guestPage.getByRole('button', { name: 'Unirme', exact: true }).click();
   await expect(guestPage.getByText('Ya perteneces a este grupo.')).toBeVisible();
 
-  const ownerPage = await (await browser.newContext()).newPage();
+  const ownerPage = await openPage();
   await signIn(ownerPage, owner);
   await ownerPage.getByRole('link', { name: group.name }).click();
   await ownerPage.getByRole('tab', { name: 'Miembros' }).click();

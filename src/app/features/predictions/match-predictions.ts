@@ -12,6 +12,7 @@ import { keepLatest } from '../../shared/keep-latest';
 import { List } from '../../shared/list/list';
 import { LoadState } from '../../shared/list/load-state';
 import { Paged } from '../../shared/list/paged';
+import { reloader } from '../../shared/reloader';
 import { Scoreboard } from '../../shared/scoreboard';
 import { PredictionsApi } from './predictions-api';
 
@@ -105,9 +106,10 @@ export class MatchPredictions {
   );
 
   constructor() {
+    const reloadMatch = reloader(this.resource);
     inject(Realtime).watchGroup(this.id, {
       match: () => {
-        this.resource.reload();
+        reloadMatch();
         this.predictions.reload();
       },
     });

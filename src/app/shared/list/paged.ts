@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { computed, effect, linkedSignal, signal } from '@angular/core';
 import { Page } from '../../core/api/models';
+import { reloader } from '../reloader';
 
 /**
  * Lista paginada de la API con búsqueda. Crear en un contexto de inyección. Mientras llega otra
@@ -43,16 +44,21 @@ export class Paged<T, P extends Page<T> = Page<T>> {
   );
   readonly error = this.resource.error;
 
-  private reloadAgain = false;
+  readonly reload = reloader(this.resource);
 
   constructor(
     private readonly url: () => string | undefined,
     private readonly limit = 20,
+    startAtEnd = false,
   ) {
+    // Cada lista o búsqueda nueva empieza por el final.
+    let placed = '';
     effect(() => {
-      if (this.resource.isLoading() || !this.reloadAgain) return;
-      this.reloadAgain = false;
-      this.resource.reload();
+      const meta = this.meta();
+      const key = `${this.url()} ${this.filter()}`;
+      if (!startAtEnd || !meta || this.resource.isLoading() || placed === key) return;
+      placed = key;
+      if (meta.pages > 1) this.page.set(meta.pages);
     });
     // Al borrar lo último de la última página, retroceder.
     effect(() => {
@@ -72,10 +78,5 @@ export class Paged<T, P extends Page<T> = Page<T>> {
     }));
     // Una recarga en curso pudo leer el valor anterior.
     if (this.resource.isLoading()) this.reload();
-  }
-
-  reload(): void {
-    // Durante la primera carga `reload()` no hace nada: se repite al terminar.
-    if (!this.resource.reload() && this.resource.isLoading()) this.reloadAgain = true;
   }
 }
