@@ -2,7 +2,7 @@
 
 Cliente web de Fantasy: pronósticos de fútbol por grupos. Consume la API REST y el canal en tiempo real de [nest-fantasy](https://github.com/marcelojmfr10/nest-fantasy).
 
-El diseño y las fases de trabajo están en [`docs/plan.md`](docs/plan.md). Hecho hasta ahora: núcleo, portada, cuenta, perfil, grupos (crear, editar, invitar, unirse, activar miembros), pronósticos, posiciones, resultados y actualización en tiempo real. Las posiciones de un grupo se ven sin cuenta.
+El diseño y las fases de trabajo están en [`docs/plan.md`](docs/plan.md). Hecho hasta ahora: núcleo, portada, cuenta, perfil, grupos (crear, editar, invitar, unirse, activar miembros), pronósticos, posiciones, resultados, actualización en tiempo real y administración (torneos, equipos, países, partidos y usuarios) para cuentas `ADMIN`. Las posiciones de un grupo se ven sin cuenta.
 
 ## Stack
 
