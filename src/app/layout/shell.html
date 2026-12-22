@@ -49,6 +49,11 @@
     <a mat-menu-item routerLink="/profile">
       <span class="option"><app-icon [path]="mdiAccount" /> {{ t('account.profile') }}</span>
     </a>
+    @if (auth.isAdmin()) {
+      <a mat-menu-item routerLink="/admin">
+        <span class="option"><app-icon [path]="mdiCog" /> {{ t('admin.title') }}</span>
+      </a>
+    }
     <button mat-menu-item (click)="signOut()">
       <span class="option"><app-icon [path]="mdiLogout" /> {{ t('account.signOut') }}</span>
     </button>

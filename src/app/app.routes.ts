@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { AuthStore } from './core/auth/auth-store';
-import { authGuard, guestGuard } from './core/auth/guards';
+import { adminGuard, authGuard, guestGuard } from './core/auth/guards';
 import type { MyPredictions } from './features/predictions/my-predictions';
 
 /** `title` es una clave de traducción (TranslatedTitleStrategy). */
@@ -114,6 +114,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/groups/group-members').then((m) => m.GroupMembers),
       },
     ],
+  },
+  {
+    path: 'admin',
+    canActivate: [authGuard, adminGuard],
+    loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
   },
   {
     path: '**',
