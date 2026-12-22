@@ -88,6 +88,7 @@ describe('AuthStore', () => {
     localStorage.clear();
     window.dispatchEvent(new StorageEvent('storage', { key: 'fantasy.session' }));
     expect(auth.isAuthenticated()).toBe(false);
+    expect(auth.replacedElsewhere()).toBe(true);
   });
 });
 
@@ -131,6 +132,43 @@ describe('authInterceptor', () => {
     await login;
     late.flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(auth.token()).toBe('new');
+  });
+});
+
+describe('when the token stops working', () => {
+  const reject = (backend: HttpTestingController) =>
+    backend.expectOne(`${API}/users/me`).flush({}, { status: 401, statusText: 'Unauthorized' });
+
+  it('leaves a protected page and comes back later', async () => {
+    const { auth, backend, router } = setup({ token: 't', user });
+    await RouterTestingHarness.create('/groups/join?code=K7Q2MZ');
+    const refresh = auth.refresh();
+    reject(backend);
+    await refresh;
+    await vi.waitFor(() => expect(router.url).toMatch(/^\/login/));
+    expect(router.parseUrl(router.url).queryParams['returnUrl']).toBe('/groups/join?code=K7Q2MZ');
+    expect(localStorage.getItem('fantasy.invite')).toContain('K7Q2MZ');
+  });
+
+  it('keeps the destination when it happens while entering', async () => {
+    const { auth, backend, router } = setup({ token: 't', user });
+    const refresh = auth.refresh();
+    const entering = router.navigateByUrl('/groups/join?code=K7Q2MZ');
+    reject(backend);
+    await Promise.all([refresh, entering]);
+    await vi.waitFor(() => expect(router.url).toMatch(/^\/login/));
+    expect(router.parseUrl(router.url).queryParams['returnUrl']).toBe('/groups/join?code=K7Q2MZ');
+  });
+
+  it('stays on a public page', async () => {
+    const { auth, backend, router } = setup({ token: 't', user });
+    await RouterTestingHarness.create('/');
+    const refresh = auth.refresh();
+    reject(backend);
+    await refresh;
+    await new Promise((done) => setTimeout(done));
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(router.url).toBe('/');
   });
 });
 

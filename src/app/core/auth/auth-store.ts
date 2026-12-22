@@ -35,12 +35,18 @@ export class AuthStore {
   readonly isAuthenticated = computed(() => this.session() !== null);
   readonly isAdmin = computed(() => this.user()?.role === 'ADMIN');
 
+  private readonly replaced = signal(false);
+  /** En otra pestaña se cerró la sesión o entró otra persona: lo que hay en pantalla no es suyo. */
+  readonly replacedElsewhere = this.replaced.asReadonly();
+
   constructor() {
     // Entrar o salir en otra pestaña también cuenta en esta.
     const window = inject(DOCUMENT).defaultView;
     const sync = (event: StorageEvent) => {
       if (event.key === STORAGE_KEYS.session || event.key === null) {
+        const before = this.user()?.id;
         this.session.set(parseSession(readStorage(STORAGE_KEYS.session)));
+        if (before && before !== this.user()?.id) this.replaced.set(true);
       }
     };
     window?.addEventListener('storage', sync);

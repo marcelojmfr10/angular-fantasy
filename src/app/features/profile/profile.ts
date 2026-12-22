@@ -7,6 +7,7 @@ import { AuthApi } from '../../core/auth/auth-api';
 import { AuthStore } from '../../core/auth/auth-store';
 import { CountryField } from '../../shared/forms/country-field';
 import { FormError } from '../../shared/forms/form-error';
+import { followSource } from '../../shared/forms/follow-source';
 import { requiredText, strongPassword, submission } from '../../shared/forms/form-tools';
 import { PasswordField } from '../../shared/forms/password-field';
 import { TextField } from '../../shared/forms/text-field';
@@ -33,13 +34,15 @@ export class Profile {
   private readonly notifier = inject(Notifier);
   protected readonly auth = inject(AuthStore);
 
-  private readonly user = this.auth.user();
   protected readonly dataError = signal<unknown>(null);
-  protected readonly data = signal({
-    firstName: this.user?.firstName ?? '',
-    lastName: this.user?.lastName ?? '',
-    phone: this.user?.phone ?? '',
-    countryId: this.user?.countryId ?? null,
+  protected readonly data = followSource(() => {
+    const user = this.auth.user();
+    return {
+      firstName: user?.firstName ?? '',
+      lastName: user?.lastName ?? '',
+      phone: user?.phone ?? '',
+      countryId: user?.countryId ?? null,
+    };
   });
   protected readonly dataForm = form(
     this.data,
@@ -51,12 +54,18 @@ export class Profile {
     },
     {
       submission: submission(this.dataError, async () => {
+        this.data.update((data) => ({
+          ...data,
+          firstName: data.firstName.trim(),
+          lastName: data.lastName.trim(),
+          phone: data.phone.trim(),
+        }));
         const { firstName, lastName, phone, countryId } = this.data();
         const user = await firstValueFrom(
           this.api.updateProfile({
-            firstName: firstName.trim(),
-            lastName: lastName.trim(),
-            phone: phone.trim() || null,
+            firstName,
+            lastName,
+            phone: phone || null,
             countryId: countryId!,
           }),
         );
@@ -65,6 +74,11 @@ export class Profile {
       }),
     },
   );
+
+  constructor() {
+    // El usuario guardado puede ser de hace días: traer el actual antes de que lo edite.
+    void this.auth.refresh();
+  }
 
   protected readonly passwordError = signal<unknown>(null);
   protected readonly passwords = signal(NO_PASSWORDS);
