@@ -6,6 +6,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import {
   mdiAccount,
   mdiCheck,
+  mdiCog,
   mdiLogout,
   mdiThemeLightDark,
   mdiTranslate,
@@ -53,6 +54,7 @@ export class Shell {
   protected readonly languages = LANGUAGES;
   protected readonly mdiTranslate = mdiTranslate;
   protected readonly mdiCheck = mdiCheck;
+  protected readonly mdiCog = mdiCog;
   protected readonly mdiAccount = mdiAccount;
   protected readonly mdiLogout = mdiLogout;
 

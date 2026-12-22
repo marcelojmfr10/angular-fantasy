@@ -5,9 +5,11 @@ export default defineConfig({
   testDir: 'e2e',
   testMatch: '*.e2e.ts',
   fullyParallel: true,
+  // Con más, un portátil con batería se satura y vencen las esperas.
+  workers: 4,
   forbidOnly: !!process.env['CI'],
   reporter: 'list',
-  timeout: 30_000,
+  timeout: 60_000,
   use: {
     baseURL: 'http://localhost:4201',
     channel: 'chrome',

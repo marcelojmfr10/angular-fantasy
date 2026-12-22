@@ -30,14 +30,6 @@
   letter-spacing: 0.12em;
 }
 
-// En móvil, pestañas más juntas para que se vean más sin desplazar.
-@media (max-width: 40rem) {
-  .mat-mdc-tab-link {
-    min-width: 0;
-    padding-inline: 0.75rem;
-  }
-}
-
 nav,
 mat-tab-nav-panel {
   max-width: 46rem;

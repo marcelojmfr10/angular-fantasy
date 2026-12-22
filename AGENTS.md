@@ -28,6 +28,8 @@ Antes de dar algo por terminado: `npm run e2e` (con `npm run e2e:api` en marcha)
 | Local, marcador y visitante | `src/app/shared/fixture.ts` |
 | Avisos en tiempo real | `src/app/core/realtime/realtime.ts` (`watchGroup()`, `watchMyGroups()`, `offline`) |
 | Conservar el último valor si falla una recarga | `src/app/shared/keep-latest.ts` |
+| Administración (`/admin`, solo ADMIN) | `src/app/features/admin/` (`admin.routes.ts`, `AdminApi`, `match-result.ts` para cerrar partidos) |
+| Buscar y elegir en una lista de la API | `src/app/shared/forms/finder.ts` |
 | Listas paginadas, carga y reintento | `src/app/shared/list/` (`Paged`, `<app-list>`, `<app-load-state>`) |
 | Avisos y confirmaciones | `src/app/shared/notifier.ts`, `confirm-dialog.ts` |
 | Imagen de grupo, torneo o equipo; subida | `src/app/shared/emblem.ts`, `forms/image-field.ts`, `forms/form-data.ts` |
@@ -48,6 +50,8 @@ Antes de dar algo por terminado: `npm run e2e` (con `npm run e2e:api` en marcha)
 - Los marcadores sin guardar viven en `MyPredictions.drafts`, aparte de los datos: una recarga no debe pisarlos.
 - Toda pantalla con datos de un grupo escucha con `Realtime` y recarga por REST. Los avisos no traen datos.
 - Una recarga en segundo plano no debe vaciar la pantalla ni mover las filas: `Paged` o `keepLatest()`.
+- Cerrar, corregir y reabrir un partido piden confirmación: recalculan puntos.
+- Fechas de partidos: hora local en pantalla, UTC al enviar (`match-dates.ts`). Al editar se envía solo lo que cambió.
 - Las e2e importan `test` de `e2e/support.ts`, que falla ante errores de consola. Pruebas cortas e independientes: corren en paralelo.
 - Toda pantalla nueva pasa por `checkLooks()` en una prueba e2e. Tras navegar, esperar el título antes de rellenar campos.
 - Un 401 sin código `ERRxxx` cierra la sesión (interceptor); con código es un error del formulario.

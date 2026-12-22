@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { booleanAttribute, Component, input } from '@angular/core';
 import { TeamSummary } from '../core/api/models';
 import { Emblem } from './emblem';
 
@@ -23,5 +23,5 @@ import { Emblem } from './emblem';
 export class Fixture {
   readonly local = input.required<TeamSummary>();
   readonly visitor = input.required<TeamSummary>();
-  readonly stacked = input(false);
+  readonly stacked = input(false, { transform: booleanAttribute });
 }
