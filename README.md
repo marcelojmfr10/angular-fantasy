@@ -2,7 +2,12 @@
 
 Cliente web de Fantasy: pronósticos de fútbol por grupos. Consume la API REST y el canal en tiempo real de [nest-fantasy](https://github.com/marcelojmfr10/nest-fantasy).
 
-El diseño y las fases de trabajo están en [`docs/plan.md`](docs/plan.md). Hecho hasta ahora: núcleo, portada, cuenta, perfil, grupos (crear, editar, invitar, unirse, activar miembros), pronósticos, posiciones, resultados, actualización en tiempo real y administración (torneos, equipos, países, partidos y usuarios) para cuentas `ADMIN`. Las posiciones de un grupo se ven sin cuenta.
+- **Visitantes:** grupos en juego y sus posiciones, sin cuenta.
+- **Usuarios:** cuenta y perfil, grupos (crear, editar, invitar, unirse, activar miembros), pronósticos, posiciones y resultados.
+- **Administradores (`ADMIN`):** torneos, equipos, países, partidos y usuarios, en `/admin`.
+- Actualización en tiempo real, tema claro y oscuro, español e inglés.
+
+El diseño y las decisiones están en [`docs/plan.md`](docs/plan.md).
 
 ## Stack
 
@@ -20,6 +25,8 @@ npm install
 npm start        # http://localhost:4200
 ```
 
+Para entrar en `/admin`, crear el primer administrador con el script `create-admin` de la API.
+
 La API permite este origen con `CORS_ORIGINS=http://localhost:4200` y arma los enlaces de sus correos con `FRONTEND_URL=http://localhost:4200`.
 
 ## Configuración
@@ -27,6 +34,8 @@ La API permite este origen con `CORS_ORIGINS=http://localhost:4200` y arma los e
 La URL de la API está en `src/environments`: `http://localhost:3000/api` en desarrollo y `/api` (mismo origen) en producción. Todo lo que hay ahí es público.
 
 El canal en tiempo real usa el mismo origen que la API, en `/socket.io`. En producción, el proxy debe enviar a la API tanto `/api` como `/socket.io`, este último con WebSocket habilitado.
+
+Es una aplicación de una sola página: el servidor web debe responder `index.html` en las rutas que no son archivos. Los enlaces de los correos y las invitaciones dependen de eso.
 
 El tema, el idioma y la sesión se guardan en `localStorage` (`fantasy.theme`, `fantasy.language`, `fantasy.session`). `fantasy.invite` recuerda hasta 7 días el enlace de invitación de quien aún no tiene cuenta.
 

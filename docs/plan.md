@@ -1,5 +1,11 @@
 # Cliente web de Fantasy en Angular
 
+> Plan original, ya terminado. Cambió durante el desarrollo:
+> - Navegación con menú de cuenta y pestañas, sin barra inferior ni lateral.
+> - Paginador propio (`<app-list>`) y selector de fecha del navegador, no los de Material.
+> - Textos en `src/i18n`, dentro del bundle, no en `public/i18n`.
+> - La pestaña "Balance" se llama "Resultados".
+
 ## Context
 
 La API NestJS (`C:\dev\nest\fantasy-api`) ya está completa, incluido el tiempo real, pero no tiene cliente propio. El único frontend es el Blazor de `C:\csharp\fantasy`, atado al backend .NET. Se crea un cliente Angular con las mismas funciones, tema claro/oscuro, español/inglés, actualización en tiempo real y una interfaz cuidada.
