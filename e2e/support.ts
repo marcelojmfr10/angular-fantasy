@@ -79,3 +79,33 @@ export async function checkLooks(page: Page, name: string) {
   }
   await page.setViewportSize(original);
 }
+
+async function signInByApi(request: APIRequestContext, user: { email: string; password: string }) {
+  const { email, password } = user;
+  const response = await request.post(`${API}/auth/login`, { data: { email, password } });
+  expect(response.ok()).toBe(true);
+  return { Authorization: `Bearer ${(await response.json()).accessToken}` };
+}
+
+/** Administrador que crea `npm run e2e:api`. */
+export const ADMIN = { email: 'admin@fantasy.test', password: 'Admin#2026' };
+
+/** POST a la API como `user`; devuelve el registro creado. */
+export async function post(
+  request: APIRequestContext,
+  user: { email: string; password: string },
+  path: string,
+  data: object,
+) {
+  const headers = await signInByApi(request, user);
+  const response = await request.post(`${API}${path}`, { headers, data });
+  expect(response.ok(), `${path}: ${await response.text()}`).toBe(true);
+  return response.json();
+}
+
+export const unique = (name: string) => `${name} ${Math.random().toString(36).slice(2, 8)}`;
+
+export const createTournament = (
+  request: APIRequestContext,
+): Promise<{ id: number; name: string }> =>
+  post(request, ADMIN, '/tournaments', { name: unique('Copa') });

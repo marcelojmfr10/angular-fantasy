@@ -2,7 +2,7 @@
 
 Cliente web de Fantasy: pronósticos de fútbol por grupos. Consume la API REST y el canal en tiempo real de [nest-fantasy](https://github.com/marcelojmfr10/nest-fantasy).
 
-El diseño y las fases de trabajo están en [`docs/plan.md`](docs/plan.md). Hecho hasta ahora: núcleo, portada, cuenta (registro, confirmación, login, recuperación) y perfil.
+El diseño y las fases de trabajo están en [`docs/plan.md`](docs/plan.md). Hecho hasta ahora: núcleo, portada, cuenta, perfil y grupos (crear, editar, invitar, unirse, activar miembros).
 
 ## Stack
 
@@ -25,7 +25,7 @@ La API permite este origen con `CORS_ORIGINS=http://localhost:4200` y arma los e
 
 La URL de la API está en `src/environments`: `http://localhost:3000/api` en desarrollo y `/api` (mismo origen) en producción. Todo lo que hay ahí es público.
 
-El tema, el idioma y la sesión se guardan en `localStorage` (`fantasy.theme`, `fantasy.language`, `fantasy.session`).
+El tema, el idioma y la sesión se guardan en `localStorage` (`fantasy.theme`, `fantasy.language`, `fantasy.session`). `fantasy.invite` recuerda hasta 7 días el enlace de invitación de quien aún no tiene cuenta.
 
 ## Pruebas e2e
 
