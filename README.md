@@ -2,7 +2,7 @@
 
 Cliente web de Fantasy: pronósticos de fútbol por grupos. Consume la API REST y el canal en tiempo real de [nest-fantasy](https://github.com/marcelojmfr10/nest-fantasy).
 
-El diseño y las fases de trabajo están en [`docs/plan.md`](docs/plan.md). Hecho hasta ahora: núcleo (tema, idiomas, sesión, errores) y portada.
+El diseño y las fases de trabajo están en [`docs/plan.md`](docs/plan.md). Hecho hasta ahora: núcleo, portada, cuenta (registro, confirmación, login, recuperación) y perfil.
 
 ## Stack
 
@@ -27,6 +27,17 @@ La URL de la API está en `src/environments`: `http://localhost:3000/api` en des
 
 El tema, el idioma y la sesión se guardan en `localStorage` (`fantasy.theme`, `fantasy.language`, `fantasy.session`).
 
+## Pruebas e2e
+
+Playwright usa el Chrome instalado, la API real y Mailpit. La API de pruebas corre en el puerto 3001 con su propia base, `fantasy_web_e2e`; no toca `fantasydb` ni lee el correo o Cloudinary de su `.env`.
+
+```bash
+npm run e2e:api   # terminal 1: crea la base si falta, migra, compila y arranca la API
+npm run e2e       # terminal 2: levanta la web en el 4201 y ejecuta las pruebas
+```
+
+Requisitos: el `docker compose` de la API en marcha. Si la API no está en `../../nest/fantasy-api`, indicar su carpeta con `FANTASY_API_DIR`. Con `SHOTS=<carpeta>` se guardan capturas en claro, oscuro, móvil y escritorio.
+
 ## Scripts
 
 | Comando | Qué hace |
@@ -37,3 +48,4 @@ El tema, el idioma y la sesión se guardan en `localStorage` (`fantasy.theme`, `
 | `npm run format` | Prettier (escribe los cambios) |
 | `npm run format:check` | Prettier (solo comprueba) |
 | `npm test -- --watch=false` | Pruebas unitarias, una ejecución |
+| `npm run e2e:api`, `npm run e2e` | API de pruebas y pruebas e2e |

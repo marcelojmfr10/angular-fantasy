@@ -1,7 +1,20 @@
 {
-  "nav": { "home": "Home", "main": "Main navigation", "skip": "Skip to content" },
-  "theme": { "label": "Theme", "system": "Match system", "light": "Light", "dark": "Dark" },
-  "language": { "label": "Language", "es": "Español", "en": "English" },
+  "nav": {
+    "home": "Home",
+    "main": "Main navigation",
+    "skip": "Skip to content"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "Match system",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "language": {
+    "label": "Language",
+    "es": "Español",
+    "en": "English"
+  },
   "score": {
     "prediction": "Prediction",
     "goals": "{{ team }} goals",
@@ -18,7 +31,8 @@
     "again": "Try again",
     "final": "Final score",
     "hit": "Exact score: 10 points.",
-    "miss": "0 points. Only the exact score counts."
+    "miss": "0 points. Only the exact score counts.",
+    "start": "Create account"
   },
   "notFound": {
     "title": "Page not found",
@@ -56,5 +70,69 @@
     "ERR020": "The link expired or was already used. Request a new one.",
     "ERR021": "Other people's predictions are visible 10 minutes before the match.",
     "ERR022": "Only group members can see its predictions."
+  },
+  "common": {
+    "save": "Save changes",
+    "saved": "Changes saved",
+    "retry": "Try again",
+    "optional": "Optional"
+  },
+  "account": {
+    "menu": "Your account",
+    "profile": "Profile",
+    "signOut": "Sign out"
+  },
+  "fields": {
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "currentPassword": "Current password",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "country": "Country",
+    "showPassword": "Show password",
+    "passwordHint": "8 characters or more, with uppercase, lowercase, number and symbol"
+  },
+  "validation": {
+    "required": "Fill in this field",
+    "email": "Enter a valid email, like ana@example.com",
+    "maxLength": "{{ max }} characters at most",
+    "password": "Use 8 characters or more, with uppercase, lowercase, number and symbol"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "forgot": "Forgot your password?",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "resend": "Send confirmation email",
+    "resendIntro": "Enter your account's email and we'll send you another confirmation link.",
+    "forgotTitle": "Recover password",
+    "forgotIntro": "Enter your account's email and we'll send you a link to change the password.",
+    "sendLink": "Send link",
+    "checkMail": "Check your email",
+    "registered": "We sent a confirmation link to {{ email }}. Open it to activate your account. It expires in 24 hours.",
+    "resent": "If {{ email }} has an unconfirmed account, it will receive a new link. It expires in 24 hours.",
+    "resetSent": "If {{ email }} has an account, it will receive a link to change the password. It expires in 1 hour.",
+    "spam": "If it doesn't arrive in a few minutes, look in your spam folder.",
+    "confirmTitle": "Confirm email",
+    "confirmIntro": "Confirm that this email is yours to activate the account.",
+    "confirm": "Confirm email",
+    "confirmed": "Email confirmed",
+    "confirmedText": "Your account is active. You can sign in now.",
+    "resetTitle": "Change password",
+    "reset": "Change password",
+    "resetDone": "Password changed",
+    "resetDoneText": "You can now sign in with the new password.",
+    "emailTaken": "An account with this email already exists. Sign in or recover your password."
+  },
+  "profile": {
+    "title": "Profile",
+    "data": "Your details",
+    "password": "Password",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed",
+    "wrongPassword": "The current password is incorrect."
   }
 }

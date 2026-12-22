@@ -1,0 +1,81 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { APIRequestContext, expect, Page } from '@playwright/test';
+
+export const API = 'http://localhost:3001/api';
+const MAILPIT = 'http://localhost:8025/api/v1';
+export const PASSWORD = 'Secreta#2026';
+
+export const uniqueEmail = (name: string) =>
+  `${name}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@fantasy.test`;
+
+/** Ruta del enlace del último correo cuyo asunto contiene `subject`. */
+export async function linkFromMail(
+  request: APIRequestContext,
+  to: string,
+  subject: string,
+): Promise<string> {
+  let link: string | undefined;
+  await expect(async () => {
+    const query = encodeURIComponent(`to:"${to}" subject:"${subject}"`);
+    const found = await (await request.get(`${MAILPIT}/search?query=${query}`)).json();
+    expect(found.messages.length).toBeGreaterThan(0);
+    const mail = await (await request.get(`${MAILPIT}/message/${found.messages[0].ID}`)).json();
+    link = /http:\/\/localhost:4201(\/[^"'\s<>)]+)/.exec(mail.HTML || mail.Text)?.[1];
+    expect(link).toBeTruthy();
+  }).toPass({ timeout: 10_000 });
+  return link!.replaceAll('&amp;', '&').replaceAll('&#x3D;', '=');
+}
+
+/** Cuenta confirmada, creada por la API. */
+export async function createUser(request: APIRequestContext, name = 'Ana') {
+  const email = uniqueEmail(name.toLowerCase());
+  const created = await request.post(`${API}/auth/register`, {
+    data: { email, password: PASSWORD, firstName: name, lastName: 'Prueba', countryId: 1 },
+  });
+  expect(created.ok()).toBe(true);
+  const path = await linkFromMail(request, email, 'Confirmación');
+  const token = new URL(path, 'http://x').searchParams.get('token');
+  const confirmed = await request.post(`${API}/auth/confirm-email`, { data: { token } });
+  expect(confirmed.ok()).toBe(true);
+  return { email, password: PASSWORD, name };
+}
+
+export async function signIn(page: Page, user: { email: string; password: string }) {
+  await page.goto('/login');
+  await page.getByLabel('Correo', { exact: true }).fill(user.email);
+  await page.getByLabel('Contraseña', { exact: true }).fill(user.password);
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+  await expect(page.getByRole('button', { name: 'Tu cuenta' })).toBeVisible();
+}
+
+/** Sin errores de axe ni desborde horizontal, en los dos temas y en móvil y escritorio. */
+export async function checkLooks(page: Page, name: string) {
+  const original = page.viewportSize()!;
+  for (const colorScheme of ['light', 'dark'] as const) {
+    for (const width of [320, 1280]) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await page.setViewportSize({ width, height: 800 });
+      // El cambio de tema dispara transiciones: medir solo con los colores finales.
+      await page.evaluate(async () => {
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+      });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${name} ${width}px`).toBe(0);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(
+        violations.map((v) => [v.id, v.nodes.map((n) => [n.html, n.failureSummary])]),
+        `${name} ${colorScheme} ${width}px`,
+      ).toEqual([]);
+      if (process.env['SHOTS']) {
+        await page.screenshot({
+          path: `${process.env['SHOTS']}/${name}-${colorScheme}-${width}.png`,
+          fullPage: true,
+        });
+      }
+    }
+  }
+  await page.setViewportSize(original);
+}

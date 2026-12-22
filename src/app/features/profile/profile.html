@@ -1,0 +1,42 @@
+<ng-container *transloco="let t">
+  <h1>{{ t('profile.title') }}</h1>
+  <div class="columns">
+    <section class="form-page" aria-labelledby="data-title">
+      <div>
+        <h2 id="data-title">{{ t('profile.data') }}</h2>
+        <p class="hint">{{ auth.user()?.email }}</p>
+      </div>
+      <form [formRoot]="dataForm">
+        <app-text-field label="firstName" autocomplete="given-name" [field]="dataForm.firstName" />
+        <app-text-field label="lastName" autocomplete="family-name" [field]="dataForm.lastName" />
+        <app-country-field [field]="dataForm.countryId" />
+        <app-text-field
+          label="phone"
+          type="tel"
+          autocomplete="tel"
+          [optional]="true"
+          [field]="dataForm.phone"
+        />
+        <app-form-error [error]="dataError()" />
+        <button matButton="filled" type="submit" [disabled]="dataForm().submitting()">
+          {{ t('common.save') }}
+        </button>
+      </form>
+    </section>
+
+    <section class="form-page" aria-labelledby="password-title">
+      <h2 id="password-title">{{ t('profile.password') }}</h2>
+      <form [formRoot]="passwordForm">
+        <app-password-field label="currentPassword" [field]="passwordForm.current" />
+        <app-password-field label="newPassword" [isNew]="true" [field]="passwordForm.next" />
+        <app-form-error
+          [error]="passwordError()"
+          [messages]="{ ERR006: 'profile.wrongPassword' }"
+        />
+        <button matButton="outlined" type="submit" [disabled]="passwordForm().submitting()">
+          {{ t('profile.changePassword') }}
+        </button>
+      </form>
+    </section>
+  </div>
+</ng-container>

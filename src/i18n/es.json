@@ -1,7 +1,20 @@
 {
-  "nav": { "home": "Inicio", "main": "Navegación principal", "skip": "Saltar al contenido" },
-  "theme": { "label": "Tema", "system": "Como el sistema", "light": "Claro", "dark": "Oscuro" },
-  "language": { "label": "Idioma", "es": "Español", "en": "English" },
+  "nav": {
+    "home": "Inicio",
+    "main": "Navegación principal",
+    "skip": "Saltar al contenido"
+  },
+  "theme": {
+    "label": "Tema",
+    "system": "Como el sistema",
+    "light": "Claro",
+    "dark": "Oscuro"
+  },
+  "language": {
+    "label": "Idioma",
+    "es": "Español",
+    "en": "English"
+  },
   "score": {
     "prediction": "Pronóstico",
     "goals": "Goles de {{ team }}",
@@ -18,7 +31,8 @@
     "again": "Probar otra vez",
     "final": "Resultado final",
     "hit": "Marcador exacto: 10 puntos.",
-    "miss": "0 puntos. Solo cuenta el marcador exacto."
+    "miss": "0 puntos. Solo cuenta el marcador exacto.",
+    "start": "Crear cuenta"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -56,5 +70,69 @@
     "ERR020": "El enlace venció o ya se usó. Solicita uno nuevo.",
     "ERR021": "Los pronósticos de los demás se ven 10 minutos antes del partido.",
     "ERR022": "Solo los miembros del grupo pueden ver sus pronósticos."
+  },
+  "common": {
+    "save": "Guardar cambios",
+    "saved": "Cambios guardados",
+    "retry": "Reintentar",
+    "optional": "Opcional"
+  },
+  "account": {
+    "menu": "Tu cuenta",
+    "profile": "Perfil",
+    "signOut": "Cerrar sesión"
+  },
+  "fields": {
+    "email": "Correo",
+    "password": "Contraseña",
+    "newPassword": "Contraseña nueva",
+    "currentPassword": "Contraseña actual",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "phone": "Teléfono",
+    "country": "País",
+    "showPassword": "Mostrar contraseña",
+    "passwordHint": "8 caracteres o más, con mayúscula, minúscula, número y símbolo"
+  },
+  "validation": {
+    "required": "Completa este campo",
+    "email": "Escribe un correo válido, como ana@ejemplo.com",
+    "maxLength": "Máximo {{ max }} caracteres",
+    "password": "Usa 8 caracteres o más, con mayúscula, minúscula, número y símbolo"
+  },
+  "auth": {
+    "signIn": "Iniciar sesión",
+    "signUp": "Crear cuenta",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "noAccount": "¿No tienes cuenta?",
+    "haveAccount": "¿Ya tienes cuenta?",
+    "resend": "Enviar correo de confirmación",
+    "resendIntro": "Escribe el correo de tu cuenta y te enviaremos otro enlace de confirmación.",
+    "forgotTitle": "Recuperar contraseña",
+    "forgotIntro": "Escribe el correo de tu cuenta y te enviaremos un enlace para cambiar la contraseña.",
+    "sendLink": "Enviar enlace",
+    "checkMail": "Revisa tu correo",
+    "registered": "Enviamos un enlace de confirmación a {{ email }}. Ábrelo para activar tu cuenta. Vence en 24 horas.",
+    "resent": "Si {{ email }} tiene una cuenta sin confirmar, recibirá un enlace nuevo. Vence en 24 horas.",
+    "resetSent": "Si {{ email }} tiene una cuenta, recibirá un enlace para cambiar la contraseña. Vence en 1 hora.",
+    "spam": "Si no llega en unos minutos, busca en la carpeta de correo no deseado.",
+    "confirmTitle": "Confirmar correo",
+    "confirmIntro": "Confirma que este correo es tuyo para activar la cuenta.",
+    "confirm": "Confirmar correo",
+    "confirmed": "Correo confirmado",
+    "confirmedText": "Tu cuenta está activa. Ya puedes iniciar sesión.",
+    "resetTitle": "Cambiar contraseña",
+    "reset": "Cambiar contraseña",
+    "resetDone": "Contraseña cambiada",
+    "resetDoneText": "Ya puedes iniciar sesión con la contraseña nueva.",
+    "emailTaken": "Ya hay una cuenta con este correo. Inicia sesión o recupera tu contraseña."
+  },
+  "profile": {
+    "title": "Perfil",
+    "data": "Tus datos",
+    "password": "Contraseña",
+    "changePassword": "Cambiar contraseña",
+    "passwordChanged": "Contraseña cambiada",
+    "wrongPassword": "La contraseña actual no es correcta."
   }
 }
