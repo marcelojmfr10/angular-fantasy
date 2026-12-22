@@ -1,0 +1,25 @@
+:host {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding-block: 1rem;
+}
+
+.when,
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.closing {
+  font-weight: 600;
+}
+
+// Alto fijo: el botón Guardar aparece sin mover las filas siguientes.
+.foot {
+  min-height: 2.5rem;
+}

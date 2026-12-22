@@ -1,0 +1,47 @@
+<ng-container *transloco="let t; prefix: 'predictions'">
+  <app-list [list]="predictions" [searchLabel]="t('searchTeam')">
+    <p empty>{{ t('noMatches') }}</p>
+
+    @if (waiting().length) {
+      <section aria-labelledby="waiting-title">
+        <h2 id="waiting-title">{{ t('waiting') }}</h2>
+        <ul class="rows">
+          @for (item of waiting(); track item.id) {
+            <li>
+              <app-prediction-row [prediction]="item" [now]="now()" [error]="errors()[item.id]" />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @for (group of days(); track group.day) {
+      <section>
+        <h2>{{ group.day }}</h2>
+        <ul class="rows">
+          @for (item of group.items; track item.id) {
+            <li>
+              <app-prediction-row
+                [prediction]="item"
+                [now]="now()"
+                [draft]="draft(item.id)"
+                [allowed]="context.member()?.isActive === true"
+                [saving]="saving().has(item.id)"
+                [error]="errors()[item.id]"
+                (edited)="edit(item, $event)"
+                (saved)="save(item)"
+              />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (nothingLeft()) {
+      <p>
+        {{ t('allPlayed') }}
+        <a class="link" routerLink="../balance">{{ t('seeBalance') }}</a>
+      </p>
+    }
+  </app-list>
+</ng-container>

@@ -1,12 +1,12 @@
 <ng-container *transloco="let t; prefix: 'groups'">
-  @if (group(); as current) {
+  @if (context.group(); as current) {
     <div class="head">
       <app-emblem [name]="current.name" [url]="current.imageUrl" />
       <div>
         <h1>{{ current.name }}</h1>
         <p class="hint">{{ current.tournament.name }}</p>
       </div>
-      @if (manages()) {
+      @if (context.manages()) {
         <a matButton="outlined" [routerLink]="['/groups', current.id, 'edit']">{{ t('edit') }}</a>
       }
     </div>
@@ -14,11 +14,11 @@
     @if (!current.isActive) {
       <p class="notice">{{ t('closedNotice') }}</p>
     }
-    @if (member()?.isActive === false) {
+    @if (context.member()?.isActive === false) {
       <p class="notice" role="status">
         {{ t('pending', { name: current.admin.firstName + ' ' + current.admin.lastName }) }}
       </p>
-    } @else if (isOutsider()) {
+    } @else if (context.isOutsider()) {
       <p class="notice">
         {{ t('outsider') }} <a class="link" routerLink="/groups/join">{{ t('join') }}</a>
       </p>
@@ -39,15 +39,31 @@
       </div>
     }
 
-    <section aria-labelledby="members-title">
-      <h2 id="members-title">{{ t('membersTitle') }}</h2>
-      <app-group-members [group]="current" [manages]="manages()" />
-    </section>
+    <nav
+      mat-tab-nav-bar
+      mat-stretch-tabs="false"
+      [tabPanel]="panel"
+      [attr.aria-label]="t('sections')"
+    >
+      @for (tab of tabs(); track tab) {
+        <a
+          mat-tab-link
+          routerLinkActive
+          #active="routerLinkActive"
+          [routerLink]="['/groups', current.id, tab]"
+          [active]="active.isActive"
+          >{{ t('tabs.' + tab) }}</a
+        >
+      }
+    </nav>
+    <mat-tab-nav-panel #panel>
+      <router-outlet />
+    </mat-tab-nav-panel>
   } @else {
     <app-load-state
-      [loading]="resource.isLoading()"
-      [error]="resource.error()"
-      (retry)="resource.reload()"
+      [loading]="context.resource.isLoading()"
+      [error]="context.resource.error()"
+      (retry)="context.resource.reload()"
     />
   }
 </ng-container>
