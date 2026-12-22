@@ -1,5 +1,23 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { APIRequestContext, expect, Page } from '@playwright/test';
+import { APIRequestContext, expect, Page, test as base } from '@playwright/test';
+
+/** `test` que además falla si la aplicación deja errores en la consola. */
+export const test = base.extend<{ cleanConsole: void }>({
+  cleanConsole: [
+    async ({ context }, use) => {
+      const errors: string[] = [];
+      context.on('weberror', (failure) => errors.push(String(failure.error())));
+      context.on('console', (message) => {
+        // Chrome anota así cada respuesta 4xx o 5xx, también las que la prueba provoca.
+        const isHttp = message.text().startsWith('Failed to load resource');
+        if (message.type() === 'error' && !isHttp) errors.push(message.text());
+      });
+      await use();
+      expect(errors, 'errores en la consola').toEqual([]);
+    },
+    { auto: true },
+  ],
+});
 
 export const API = 'http://localhost:3001/api';
 const MAILPIT = 'http://localhost:8025/api/v1';
@@ -37,7 +55,7 @@ export async function createUser(request: APIRequestContext, name = 'Ana') {
   const token = new URL(path, 'http://x').searchParams.get('token');
   const confirmed = await request.post(`${API}/auth/confirm-email`, { data: { token } });
   expect(confirmed.ok()).toBe(true);
-  return { email, password: PASSWORD, name };
+  return { id: (await created.json()).id as string, email, password: PASSWORD, name };
 }
 
 export async function signIn(page: Page, user: { email: string; password: string }) {
@@ -90,18 +108,23 @@ async function signInByApi(request: APIRequestContext, user: { email: string; pa
 /** Administrador que crea `npm run e2e:api`. */
 export const ADMIN = { email: 'admin@fantasy.test', password: 'Admin#2026' };
 
-/** POST a la API como `user`; devuelve el registro creado. */
-export async function post(
+/** Escribe en la API como `user`; devuelve el registro. */
+export async function send(
+  method: 'GET' | 'POST' | 'PATCH',
   request: APIRequestContext,
   user: { email: string; password: string },
   path: string,
-  data: object,
+  data?: object,
 ) {
   const headers = await signInByApi(request, user);
-  const response = await request.post(`${API}${path}`, { headers, data });
+  const response = await request.fetch(`${API}${path}`, { method, headers, data });
   expect(response.ok(), `${path}: ${await response.text()}`).toBe(true);
   return response.json();
 }
+
+type Args = Parameters<typeof send> extends [unknown, ...infer Rest] ? Rest : never;
+export const post = (...args: Args) => send('POST', ...args);
+export const patch = (...args: Args) => send('PATCH', ...args);
 
 export const unique = (name: string) => `${name} ${Math.random().toString(36).slice(2, 8)}`;
 
@@ -109,3 +132,34 @@ export const createTournament = (
   request: APIRequestContext,
 ): Promise<{ id: number; name: string }> =>
   post(request, ADMIN, '/tournaments', { name: unique('Copa') });
+
+/** Torneo con dos equipos y un partido que empieza dentro de `startsInMs`. */
+export async function createMatch(request: APIRequestContext, startsInMs: number) {
+  const tournament = await createTournament(request);
+  const teams: { id: number; name: string }[] = [];
+  for (const name of ['Leones', 'Tigres']) {
+    const team = await post(request, ADMIN, '/teams', { name: unique(name), countryId: 1 });
+    await post(request, ADMIN, `/tournaments/${tournament.id}/teams`, { teamId: team.id });
+    teams.push(team);
+  }
+  const [local, visitor] = teams;
+  const match = await post(request, ADMIN, `/tournaments/${tournament.id}/matches`, {
+    date: new Date(Date.now() + startsInMs).toISOString(),
+    localId: local.id,
+    visitorId: visitor.id,
+  });
+  return { tournament, local, visitor, match: match as { id: number } };
+}
+
+/** Grupo de `owner` en el torneo, con `others` como miembros activos. */
+export async function createGroup(
+  request: APIRequestContext,
+  owner: { email: string; password: string },
+  tournamentId: number,
+  others: { id: string }[] = [],
+): Promise<{ id: number; name: string; code: string }> {
+  const group = await post(request, owner, '/groups', { name: unique('Grupo'), tournamentId });
+  for (const { id } of others)
+    await post(request, owner, `/groups/${group.id}/members`, { userId: id });
+  return group;
+}
