@@ -23,17 +23,24 @@ export class DateFormats {
     return {
       tag,
       day: new Intl.DateTimeFormat(tag, { weekday: 'long', day: 'numeric', month: 'long' }),
+      dayAndYear: new Intl.DateTimeFormat(tag, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }),
       time: new Intl.DateTimeFormat(tag, { timeStyle: 'short' }),
       relative: new Intl.RelativeTimeFormat(tag, { numeric: 'auto' }),
     };
   });
 
-  /** "Hoy", "Mañana", "Ayer" o "Sábado, 14 de junio". */
+  /** "Hoy", "Mañana", "Ayer" o "Sábado, 14 de junio" (con el año si no es el actual). */
   day(iso: string, now = new Date()): string {
     const date = new Date(iso);
     const days = calendarDays(now, date);
-    const { tag, day, relative } = this.formats();
-    const text = Math.abs(days) <= 1 ? relative.format(days, 'day') : day.format(date);
+    const { tag, day, dayAndYear, relative } = this.formats();
+    const long = date.getFullYear() === now.getFullYear() ? day : dayAndYear;
+    const text = Math.abs(days) <= 1 ? relative.format(days, 'day') : long.format(date);
     return text.charAt(0).toLocaleUpperCase(tag) + text.slice(1);
   }
 

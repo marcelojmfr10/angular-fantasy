@@ -26,6 +26,8 @@ export class Scoreboard {
   readonly visitorName = input.required<string>();
   readonly editable = input(false, { transform: booleanAttribute });
   readonly disabled = input(false);
+  /** Clave de traducción del grupo editable. */
+  readonly label = input('score.prediction');
 
   protected readonly mdiPlus = mdiPlus;
   protected readonly mdiMinus = mdiMinus;

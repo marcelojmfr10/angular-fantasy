@@ -59,6 +59,23 @@ export interface TeamSummary {
   isImageSquare: boolean;
 }
 
+export interface Team extends TeamSummary {
+  countryId: number;
+  country: Country;
+}
+
+/** Equipo inscrito en un torneo. */
+export interface EnrolledTeam {
+  id: number;
+  team: TeamSummary & { country: Country };
+}
+
+export interface Tournament extends TournamentOption {
+  isActive: boolean;
+  remarks: string | null;
+  _count: { tournamentTeams: number; matches: number; groups: number };
+}
+
 /** Datos de un partido dentro de un pronóstico. */
 export interface MatchSummary {
   id: number;

@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
   @if (editable()) {
-    <div class="board" role="group" [attr.aria-label]="t('score.prediction')">
+    <div class="board" role="group" [attr.aria-label]="t(label())">
       @for (side of sides; track $index) {
         @if ($index === 1) {
           <span class="colon" aria-hidden="true">:</span>
