@@ -52,6 +52,61 @@ export interface Member {
   user: PersonSummary;
 }
 
+export interface TeamSummary {
+  id: number;
+  name: string;
+  imageUrl: string | null;
+  isImageSquare: boolean;
+}
+
+/** Datos de un partido dentro de un pronóstico. */
+export interface MatchSummary {
+  id: number;
+  /** ISO en UTC. */
+  date: string;
+  isClosed: boolean;
+  goalsLocal: number | null;
+  goalsVisitor: number | null;
+  local: TeamSummary;
+  visitor: TeamSummary;
+}
+
+export interface Match extends MatchSummary {
+  tournamentId: number;
+  isActive: boolean;
+  localId: number;
+  visitorId: number;
+  tournament: { id: number; name: string };
+}
+
+export interface Prediction {
+  id: number;
+  groupId: number;
+  matchId: number;
+  goalsLocal: number | null;
+  goalsVisitor: number | null;
+  points: number | null;
+  /** Calculado por la API al responder: todavía se puede editar. */
+  isOpen: boolean;
+  match: MatchSummary;
+}
+
+export type BalancePage = Page<Prediction> & { totalPoints: number };
+
+export interface MemberPrediction {
+  id: number;
+  goalsLocal: number | null;
+  goalsVisitor: number | null;
+  points: number | null;
+  user: PersonSummary;
+}
+
+export interface Position {
+  position: number;
+  points: number;
+  user: PersonSummary;
+}
+
 export interface LoginResult {
   accessToken: string;
   expiresIn: number | string;

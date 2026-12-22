@@ -1,5 +1,13 @@
-import { expect, test } from '@playwright/test';
-import { checkLooks, createUser, linkFromMail, PASSWORD, signIn, uniqueEmail } from './support';
+import { expect } from '@playwright/test';
+import {
+  checkLooks,
+  createUser,
+  linkFromMail,
+  PASSWORD,
+  signIn,
+  test,
+  uniqueEmail,
+} from './support';
 
 test('registro, confirmación por correo y login', async ({ page, request }) => {
   const email = uniqueEmail('nueva');

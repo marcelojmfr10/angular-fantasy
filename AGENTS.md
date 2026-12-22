@@ -22,10 +22,14 @@ Antes de dar algo por terminado: `npm run e2e` (con `npm run e2e:api` en marcha)
 | Campos, validación y envío de formularios | `src/app/shared/forms/` (`submission()`, `requiredText()`, `strongPassword()`) |
 | Cuenta y perfil | `src/app/features/auth/`, `src/app/features/profile/` |
 | Grupos y miembros | `src/app/features/groups/` |
+| Grupo abierto, membresía y permisos de sus pestañas | `src/app/features/groups/group-context.ts` (`GroupContext`) |
+| Pronósticos, posiciones, resultados, vista por partido | `src/app/features/predictions/` (reglas en `prediction-rules.ts`) |
+| Fechas en la zona y el idioma del usuario | `src/app/core/i18n/date-formats.ts` |
+| Local, marcador y visitante | `src/app/shared/fixture.ts` |
 | Listas paginadas, carga y reintento | `src/app/shared/list/` (`Paged`, `<app-list>`, `<app-load-state>`) |
 | Avisos y confirmaciones | `src/app/shared/notifier.ts`, `confirm-dialog.ts` |
 | Imagen de grupo, torneo o equipo; subida | `src/app/shared/emblem.ts`, `forms/image-field.ts`, `forms/form-data.ts` |
-| e2e (API real, Mailpit, axe) | `e2e/` (`createUser()`, `signIn()`, `checkLooks()`) |
+| e2e (API real, Mailpit, axe) | `e2e/` (`test`, `createUser()`, `createMatch()`, `createGroup()`, `signIn()`, `checkLooks()`) |
 | Marcador (resultado o editable), iconos | `src/app/shared/` |
 | Cabecera y menús | `src/app/layout/shell.ts` |
 
@@ -38,6 +42,9 @@ Antes de dar algo por terminado: `npm run e2e` (con `npm run e2e:api` en marcha)
 - `httpResource().value()` lanza si hubo error: leerlo solo tras `hasValue()`.
 - El correo se valida solo en su forma básica (`emailAddress()`): el `email()` de Angular rechaza tildes que la API acepta.
 - `GET /groups/:id` no trae el código: `GroupsApi.code()` lo busca en los grupos propios.
+- Si un pronóstico sigue abierto lo decide la API (`isOpen`). El reloj local solo muestra la cuenta atrás y elige cuándo volver a consultar.
+- Los marcadores sin guardar viven en `MyPredictions.drafts`, aparte de los datos: una recarga no debe pisarlos.
+- Las e2e importan `test` de `e2e/support.ts`, que falla ante errores de consola. Pruebas cortas e independientes: corren en paralelo.
 - Toda pantalla nueva pasa por `checkLooks()` en una prueba e2e. Tras navegar, esperar el título antes de rellenar campos.
 - Un 401 sin código `ERRxxx` cierra la sesión (interceptor); con código es un error del formulario.
 - El rol guardado solo decide qué se muestra: los permisos los aplica la API.

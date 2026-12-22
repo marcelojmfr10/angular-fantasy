@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import {
   ADMIN,
   checkLooks,
@@ -10,6 +10,7 @@ import {
   signIn,
   unique,
   uniqueEmail,
+  test,
 } from './support';
 
 test('crear, editar y eliminar un grupo', async ({ page, request }) => {
@@ -29,6 +30,7 @@ test('crear, editar y eliminar un grupo', async ({ page, request }) => {
 
   await expect(page.getByRole('heading', { name })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copiar enlace de invitación' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Miembros' }).click();
   await expect(page.getByText('Administra el grupo')).toBeVisible();
   await checkLooks(page, 'group-page');
 
@@ -104,6 +106,7 @@ test('unirse por enlace y ser activado por el administrador', async ({ browser, 
   const ownerPage = await (await browser.newContext()).newPage();
   await signIn(ownerPage, owner);
   await ownerPage.getByRole('link', { name: group.name }).click();
+  await ownerPage.getByRole('tab', { name: 'Miembros' }).click();
   const toggle = ownerPage.getByRole('switch', { name: 'Iván Prueba puede pronosticar' });
   await expect(toggle).not.toBeChecked();
   await toggle.click();
@@ -170,7 +173,7 @@ test('un ADMIN agrega usuarios a cualquier grupo', async ({ page, request }) => 
     tournamentId: tournament.id,
   });
   await signIn(page, ADMIN);
-  await page.goto(`/groups/${group.id}`);
+  await page.goto(`/groups/${group.id}/members`);
   await page.getByLabel('Agregar usuario').pressSequentially(added.email);
   await page.getByRole('option', { name: new RegExp(added.email) }).click();
   await expect(page.getByText('Nora se agregó al grupo')).toBeVisible();

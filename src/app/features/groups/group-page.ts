@@ -1,22 +1,38 @@
 import { Clipboard } from '@angular/cdk/clipboard';
-import { httpResource } from '@angular/common/http';
-import { Component, computed, DOCUMENT, inject, input, numberAttribute } from '@angular/core';
+import {
+  Component,
+  computed,
+  DOCUMENT,
+  effect,
+  inject,
+  input,
+  numberAttribute,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
+import { MatTabsModule } from '@angular/material/tabs';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Group, Member } from '../../core/api/models';
 import { AuthStore } from '../../core/auth/auth-store';
-import { errorCode } from '../../core/errors/error-key';
 import { Emblem } from '../../shared/emblem';
 import { LoadState } from '../../shared/list/load-state';
 import { Notifier } from '../../shared/notifier';
-import { GroupMembers } from './group-members';
-import { canManage, GroupsApi } from './groups-api';
+import { GroupContext } from './group-context';
+import { GroupsApi } from './groups-api';
 
 @Component({
   selector: 'app-group-page',
-  imports: [Emblem, GroupMembers, LoadState, MatButton, RouterLink, TranslocoDirective],
+  imports: [
+    Emblem,
+    LoadState,
+    MatButton,
+    MatTabsModule,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    TranslocoDirective,
+  ],
+  providers: [GroupContext],
   templateUrl: './group-page.html',
   styleUrl: './group-page.scss',
 })
@@ -25,27 +41,32 @@ export class GroupPage {
   private readonly auth = inject(AuthStore);
   private readonly clipboard = inject(Clipboard);
   private readonly notifier = inject(Notifier);
+  private readonly router = inject(Router);
   private readonly origin = inject(DOCUMENT).location.origin;
+  protected readonly context = inject(GroupContext);
 
   readonly id = input.required({ transform: numberAttribute });
 
-  protected readonly resource = httpResource<Group>(() => `${this.api.url}/${this.id()}`);
-  protected readonly group = computed(() =>
-    this.resource.hasValue() ? this.resource.value() : undefined,
-  );
-  protected readonly membership = httpResource<Member>(
-    () => `${this.api.url}/${this.id()}/members/me`,
-  );
-  protected readonly member = computed(() =>
-    this.membership.hasValue() ? this.membership.value() : undefined,
-  );
-  /** 404: no pertenece. Otro error no permite afirmarlo. */
-  protected readonly isOutsider = computed(() => errorCode(this.membership.error()) === 'ERR001');
-  protected readonly manages = computed(() => canManage(this.auth.user(), this.group()));
   protected readonly code = rxResource({
-    params: () => this.member()?.groupId,
+    params: () => this.context.member()?.groupId,
     stream: ({ params }) => this.api.code(params),
   });
+  protected readonly tabs = computed(() => {
+    if (!this.auth.isAuthenticated()) return ['positions'];
+    return this.context.isOutsider()
+      ? ['positions', 'members']
+      : ['predictions', 'positions', 'balance', 'members'];
+  });
+
+  constructor() {
+    effect(() => this.context.id.set(this.id()));
+    // Quien no pertenece no tiene pronósticos: ve las posiciones.
+    effect(() => {
+      if (this.context.isOutsider() && /\/(predictions|balance)$/.test(this.router.url)) {
+        void this.router.navigate(['/groups', this.id(), 'positions'], { replaceUrl: true });
+      }
+    });
+  }
 
   protected copyLink(code: string): void {
     const copied = this.clipboard.copy(`${this.origin}/groups/join?code=${code}`);

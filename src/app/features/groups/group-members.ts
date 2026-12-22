@@ -1,14 +1,15 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { MatSlideToggle, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
-import { Group, Member } from '../../core/api/models';
+import { Member } from '../../core/api/models';
 import { AuthStore } from '../../core/auth/auth-store';
 import { Avatar } from '../../shared/avatar';
 import { List } from '../../shared/list/list';
 import { Paged } from '../../shared/list/paged';
 import { Notifier } from '../../shared/notifier';
 import { AddMember } from './add-member';
+import { GroupContext } from './group-context';
 import { GroupsApi } from './groups-api';
 
 @Component({
@@ -17,7 +18,7 @@ import { GroupsApi } from './groups-api';
   template: `
     <ng-container *transloco="let t; prefix: 'groups'">
       @if (auth.isAdmin()) {
-        <app-add-member [groupId]="group().id" (added)="members.reload()" />
+        <app-add-member [groupId]="context.id()!" (added)="members.reload()" />
       }
       <app-list [list]="members" [searchLabel]="t('searchMember')">
         <ul class="rows">
@@ -26,7 +27,7 @@ import { GroupsApi } from './groups-api';
               <app-avatar [person]="member.user" />
               <span class="row-text">
                 <strong>{{ member.user.firstName }} {{ member.user.lastName }}</strong>
-                @if (member.user.id === group().adminId) {
+                @if (member.user.id === group()?.adminId) {
                   <span class="hint">{{ t('administrator') }}</span>
                 }
               </span>
@@ -55,11 +56,12 @@ export class GroupMembers {
   private readonly api = inject(GroupsApi);
   private readonly notifier = inject(Notifier);
   protected readonly auth = inject(AuthStore);
-  readonly group = input.required<Group>();
-  readonly manages = input.required<boolean>();
+  protected readonly context = inject(GroupContext);
+  protected readonly group = this.context.group;
+  protected readonly manages = this.context.manages;
 
   protected readonly members = new Paged<Member>(
-    () => `${this.api.url}/${this.group().id}/members`,
+    () => `${this.api.url}/${this.context.id()}/members`,
     50,
   );
   protected readonly saving = signal<number | null>(null);
@@ -67,7 +69,7 @@ export class GroupMembers {
   protected async toggle(member: Member, change: MatSlideToggleChange): Promise<void> {
     this.saving.set(member.id);
     try {
-      await firstValueFrom(this.api.setActive(this.group().id, member.id, change.checked));
+      await firstValueFrom(this.api.setActive(this.context.id()!, member.id, change.checked));
       this.notifier.show(change.checked ? 'groups.activated' : 'groups.deactivated', {
         name: member.user.firstName,
       });

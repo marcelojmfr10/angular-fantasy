@@ -23,7 +23,10 @@ import { FormError } from '../forms/form-error';
       display: grid;
       justify-items: start;
       gap: 0.75rem;
-      min-height: 4px;
+    }
+    /* En reposo no ocupa lugar en la lista. */
+    :host:not(:has(*)) {
+      display: none;
     }
   `,
 })

@@ -1,0 +1,59 @@
+@let match = prediction().match;
+<ng-container *transloco="let t; prefix: 'predictions'">
+  <p class="when">
+    <time [attr.datetime]="match.date">
+      @if (!prediction().isOpen) {
+        {{ dates.day(match.date) }},
+      }
+      {{ dates.time(match.date) }}
+    </time>
+    @if (prediction().isOpen) {
+      @if (closing(); as left) {
+        <span class="closing">{{ t(left.hours ? 'closesInHours' : 'closesInMinutes', left) }}</span>
+      }
+    } @else {
+      <span>{{ t('closed') }}</span>
+    }
+  </p>
+
+  <app-fixture [local]="match.local" [visitor]="match.visitor" [stacked]="prediction().isOpen">
+    <app-scoreboard
+      [editable]="prediction().isOpen"
+      [disabled]="!allowed()"
+      [localName]="match.local.name"
+      [visitorName]="match.visitor.name"
+      [local]="shown().goalsLocal"
+      [visitor]="shown().goalsVisitor"
+      (localChange)="edit({ local: $event })"
+      (visitorChange)="edit({ visitor: $event })"
+    />
+  </app-fixture>
+
+  <div class="foot">
+    @if (!prediction().isOpen) {
+      <span class="hint">{{ t(isPredicted() ? 'yours' : 'youDidNot') }}</span>
+      <a class="link" [routerLink]="['/groups', prediction().groupId, 'matches', match.id]">
+        {{ t('seeOthers') }}
+      </a>
+    } @else {
+      <span class="hint" aria-live="polite">
+        @switch (action()) {
+          @case ('incomplete') {
+            {{ t('incomplete') }}
+          }
+          @case ('none') {
+            @if (isPredicted()) {
+              {{ t('isSaved') }}
+            }
+          }
+        }
+      </span>
+      @if (action() === 'save' || action() === 'clear') {
+        <button matButton="filled" type="button" [disabled]="saving()" (click)="saved.emit()">
+          {{ t(action()) }}
+        </button>
+      }
+    }
+  </div>
+  <app-form-error [error]="error()" />
+</ng-container>
