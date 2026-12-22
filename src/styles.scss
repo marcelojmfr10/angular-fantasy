@@ -130,3 +130,29 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+
+// Páginas de formulario: una columna angosta alineada a la izquierda.
+.form-page {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 28rem;
+
+  form,
+  section {
+    display: grid;
+    gap: 1rem;
+  }
+  form > button {
+    justify-self: start;
+  }
+}
+
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.link {
+  color: var(--mat-sys-primary);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}

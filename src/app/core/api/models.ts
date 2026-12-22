@@ -17,6 +17,11 @@ export interface User {
   countryId: number;
 }
 
+export interface Country {
+  id: number;
+  name: string;
+}
+
 export interface LoginResult {
   accessToken: string;
   expiresIn: number | string;
