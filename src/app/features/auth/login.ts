@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthStore } from '../../core/auth/auth-store';
 import { safeReturnUrl } from '../../core/auth/guards';
+import { takeInvite } from '../../core/auth/pending-invite';
 import { errorCode } from '../../core/errors/error-key';
 import { FormError } from '../../shared/forms/form-error';
 import { emailAddress, submission } from '../../shared/forms/form-tools';
@@ -69,7 +70,8 @@ export class Login {
       submission: submission(this.error, async () => {
         const { email, password } = this.model();
         await this.auth.login(email.trim(), password);
-        await this.router.navigateByUrl(safeReturnUrl(this.returnUrl()));
+        const invite = takeInvite();
+        await this.router.navigateByUrl(safeReturnUrl(this.returnUrl() ?? invite));
       }),
     },
   );

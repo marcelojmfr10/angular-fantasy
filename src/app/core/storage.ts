@@ -3,6 +3,7 @@ export const STORAGE_KEYS = {
   session: 'fantasy.session',
   theme: 'fantasy.theme',
   language: 'fantasy.language',
+  invite: 'fantasy.invite',
 } as const;
 
 export function readStorage(key: string): string | null {
