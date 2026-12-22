@@ -1,37 +1,132 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
+@use '@fontsource-variable/saira/wdth.css';
 
 html {
-  height: 100%;
+  // Tema: el sistema decide salvo que `data-theme` lo fije (ThemeStore).
+  color-scheme: light dark;
+
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        primary: mat.$green-palette,
+        tertiary: mat.$yellow-palette,
       ),
-      typography: system-ui,
+      typography: 'Saira Variable',
       density: 0,
     )
   );
+
+  // Césped, tiza y noche. Cada par cumple contraste AA con su `on-`.
+  @include mat.theme-overrides(
+    (
+      primary: light-dark(#1b7a43, #5ccb88),
+      on-primary: light-dark(#ffffff, #06301a),
+      primary-container: light-dark(#d3efdd, #1d5637),
+      on-primary-container: light-dark(#0b3d20, #d3efdd),
+      secondary-container: light-dark(#dbe4f6, #263a70),
+      on-secondary-container: light-dark(#13203f, #e8edf9),
+      background: light-dark(#f3f6fb, #0e1b3d),
+      on-background: light-dark(#13203f, #e8edf9),
+      surface: light-dark(#f3f6fb, #0e1b3d),
+      on-surface: light-dark(#13203f, #e8edf9),
+      on-surface-variant: light-dark(#4a587a, #b3bfdc),
+      surface-container-lowest: light-dark(#ffffff, #0b1632),
+      surface-container-low: light-dark(#ffffff, #142247),
+      surface-container: light-dark(#ffffff, #172750),
+      surface-container-high: light-dark(#e9eef7, #1e3060),
+      surface-container-highest: light-dark(#dfe6f3, #263a70),
+      outline: light-dark(#6b7896, #8492b5),
+      outline-variant: light-dark(#cdd6e8, #30447a),
+      error: light-dark(#c62f2f, #ff8a80),
+      on-error: light-dark(#ffffff, #4a0a0a),
+    )
+  );
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 8px,
+      outlined-container-shape: 8px,
+      text-container-shape: 8px,
+    )
+  );
+
+  // El marcador es igual en los dos temas: es la pieza propia de la aplicación.
+  --board: #0a1430;
+  --board-control: #1c2b58;
+  --board-control-hover: #2a3d78;
+  --board-digit: #ffc928;
+  --board-text: #e8edf9;
+  --board-edge: light-dark(transparent, #30447a);
+
+  &[data-theme='light'] {
+    color-scheme: light;
+  }
+  &[data-theme='dark'] {
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
-  // Follow the system theme. The theme selector arrives in feat/core.
-  color-scheme: light dark;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
   margin: 0;
-  height: 100%;
+  min-height: 100dvh;
+  background: var(--mat-sys-background);
+  color: var(--mat-sys-on-background);
+  font:
+    400 1rem/1.5 'Saira Variable',
+    system-ui,
+    sans-serif;
 }
-/* You can add global styles to this file, and also import other style files */
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-stretch: 88%;
+  font-weight: 650;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+}
+h2 {
+  font-size: 1.375rem;
+}
+h3 {
+  font-size: 1.125rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,55 @@
+<ng-container *transloco="let t">
+  @if (editable()) {
+    <div class="board" role="group" [attr.aria-label]="t('score.prediction')">
+      @for (side of sides; track $index) {
+        @if ($index === 1) {
+          <span class="colon" aria-hidden="true">:</span>
+        }
+        <div class="side">
+          <button
+            type="button"
+            [disabled]="disabled() || !side.goals()"
+            [attr.aria-label]="t('score.less', { team: side.name() })"
+            (click)="step(side, -1)"
+          >
+            <app-icon [path]="mdiMinus" />
+          </button>
+          <input
+            #field
+            class="digit"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="2"
+            placeholder="–"
+            [value]="side.goals() ?? ''"
+            [disabled]="disabled()"
+            [attr.aria-label]="t('score.goals', { team: side.name() })"
+            (input)="type(side, field)"
+            (focus)="field.select()"
+          />
+          <button
+            type="button"
+            [disabled]="disabled() || side.goals() === maxGoals"
+            [attr.aria-label]="t('score.more', { team: side.name() })"
+            (click)="step(side, 1)"
+          >
+            <app-icon [path]="mdiPlus" />
+          </button>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="board">
+      <span class="visually-hidden">
+        {{ localName() }} {{ local() ?? '–' }}, {{ visitorName() }} {{ visitor() ?? '–' }}
+      </span>
+      @for (goals of [local()]; track goals) {
+        <span class="digit flip" aria-hidden="true">{{ goals ?? '–' }}</span>
+      }
+      <span class="colon" aria-hidden="true">:</span>
+      @for (goals of [visitor()]; track goals) {
+        <span class="digit flip" aria-hidden="true">{{ goals ?? '–' }}</span>
+      }
+    </div>
+  }
+</ng-container>
