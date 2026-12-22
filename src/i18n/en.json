@@ -78,7 +78,8 @@
     "optional": "Optional",
     "cancel": "Cancel",
     "close": "Close",
-    "loading": "Loading"
+    "loading": "Loading",
+    "offline": "Offline. Reconnecting…"
   },
   "account": {
     "menu": "Your account",
@@ -243,6 +244,8 @@
     "noResults": "You'll see your points here when the first match ends.",
     "everyone": "The group's predictions",
     "backToGroup": "Back to group",
-    "none": "No prediction"
+    "none": "No prediction",
+    "final": "Final: {{ local }} {{ goalsLocal }} : {{ goalsVisitor }} {{ visitor }}",
+    "finals": "{{ count }} matches have ended"
   }
 }

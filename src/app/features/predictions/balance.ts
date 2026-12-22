@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { BalancePage, Prediction } from '../../core/api/models';
 import { DateFormats } from '../../core/i18n/date-formats';
+import { Realtime } from '../../core/realtime/realtime';
 import { Fixture } from '../../shared/fixture';
 import { List } from '../../shared/list/list';
 import { Paged } from '../../shared/list/paged';
@@ -88,4 +89,8 @@ export class Balance {
     return id ? this.api.balance(id) : undefined;
   }, 200);
   protected readonly latest = computed(() => [...this.results.items()].reverse());
+
+  constructor() {
+    inject(Realtime).watchGroup(this.context.id, { match: () => this.results.reload() });
+  }
 }

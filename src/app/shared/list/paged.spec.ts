@@ -35,6 +35,17 @@ describe('Paged', () => {
     expect(list.items()).toEqual(['c', 'd']);
   });
 
+  it('reloads quietly, also when asked during the first load', async () => {
+    const { list, reply } = setup();
+    TestBed.tick();
+    list.reload();
+    await reply('/things?page=1&limit=2', ['a']);
+    expect(list.items()).toEqual(['a']);
+    expect(list.loading()).toBe(false);
+    await reply('/things?page=1&limit=2', ['b']);
+    expect(list.items()).toEqual(['b']);
+  });
+
   it('goes back to the first page when searching', async () => {
     const { list, reply } = setup();
     await reply('/things?page=1&limit=2', ['a', 'b']);

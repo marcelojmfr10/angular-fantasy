@@ -32,6 +32,11 @@
     } @else {
       <a matButton="outlined" class="sign-in" routerLink="/login">{{ t('auth.signIn') }}</a>
     }
+    <p class="offline" role="status">
+      @if (offline()) {
+        {{ t('common.offline') }}
+      }
+    </p>
   </header>
 
   <mat-menu #accountMenu xPosition="before">

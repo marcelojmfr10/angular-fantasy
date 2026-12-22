@@ -4,6 +4,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { Member } from '../../core/api/models';
 import { AuthStore } from '../../core/auth/auth-store';
+import { Realtime } from '../../core/realtime/realtime';
 import { Avatar } from '../../shared/avatar';
 import { List } from '../../shared/list/list';
 import { Paged } from '../../shared/list/paged';
@@ -65,6 +66,10 @@ export class GroupMembers {
     50,
   );
   protected readonly saving = signal<number | null>(null);
+
+  constructor() {
+    inject(Realtime).watchGroup(this.context.id, { members: () => this.members.reload() });
+  }
 
   protected async toggle(member: Member, change: MatSlideToggleChange): Promise<void> {
     this.saving.set(member.id);

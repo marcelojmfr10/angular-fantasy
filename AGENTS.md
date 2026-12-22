@@ -26,6 +26,8 @@ Antes de dar algo por terminado: `npm run e2e` (con `npm run e2e:api` en marcha)
 | Pronósticos, posiciones, resultados, vista por partido | `src/app/features/predictions/` (reglas en `prediction-rules.ts`) |
 | Fechas en la zona y el idioma del usuario | `src/app/core/i18n/date-formats.ts` |
 | Local, marcador y visitante | `src/app/shared/fixture.ts` |
+| Avisos en tiempo real | `src/app/core/realtime/realtime.ts` (`watchGroup()`, `watchMyGroups()`, `offline`) |
+| Conservar el último valor si falla una recarga | `src/app/shared/keep-latest.ts` |
 | Listas paginadas, carga y reintento | `src/app/shared/list/` (`Paged`, `<app-list>`, `<app-load-state>`) |
 | Avisos y confirmaciones | `src/app/shared/notifier.ts`, `confirm-dialog.ts` |
 | Imagen de grupo, torneo o equipo; subida | `src/app/shared/emblem.ts`, `forms/image-field.ts`, `forms/form-data.ts` |
@@ -44,6 +46,8 @@ Antes de dar algo por terminado: `npm run e2e` (con `npm run e2e:api` en marcha)
 - `GET /groups/:id` no trae el código: `GroupsApi.code()` lo busca en los grupos propios.
 - Si un pronóstico sigue abierto lo decide la API (`isOpen`). El reloj local solo muestra la cuenta atrás y elige cuándo volver a consultar.
 - Los marcadores sin guardar viven en `MyPredictions.drafts`, aparte de los datos: una recarga no debe pisarlos.
+- Toda pantalla con datos de un grupo escucha con `Realtime` y recarga por REST. Los avisos no traen datos.
+- Una recarga en segundo plano no debe vaciar la pantalla ni mover las filas: `Paged` o `keepLatest()`.
 - Las e2e importan `test` de `e2e/support.ts`, que falla ante errores de consola. Pruebas cortas e independientes: corren en paralelo.
 - Toda pantalla nueva pasa por `checkLooks()` en una prueba e2e. Tras navegar, esperar el título antes de rellenar campos.
 - Un 401 sin código `ERRxxx` cierra la sesión (interceptor); con código es un error del formulario.

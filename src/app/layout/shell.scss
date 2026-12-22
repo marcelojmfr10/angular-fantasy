@@ -6,6 +6,7 @@
 }
 
 header {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -23,6 +24,18 @@ header {
   font-stretch: 70%;
   font-weight: 750;
   text-decoration: none;
+}
+
+// Ocupa el espacio libre bajo la cabecera: aparecer no mueve la página.
+.offline {
+  position: absolute;
+  top: calc(100% - 0.375rem);
+  left: 0;
+  margin: 0;
+  color: var(--mat-sys-error);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
 }
 
 .account {

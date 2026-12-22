@@ -2,11 +2,12 @@
 
 Cliente web de Fantasy: pronósticos de fútbol por grupos. Consume la API REST y el canal en tiempo real de [nest-fantasy](https://github.com/marcelojmfr10/nest-fantasy).
 
-El diseño y las fases de trabajo están en [`docs/plan.md`](docs/plan.md). Hecho hasta ahora: núcleo, portada, cuenta, perfil grupos (crear, editar, invitar, unirse, activar miembros), pronósticos, posiciones y resultados. Las posiciones de un grupo se ven sin cuenta.
+El diseño y las fases de trabajo están en [`docs/plan.md`](docs/plan.md). Hecho hasta ahora: núcleo, portada, cuenta, perfil, grupos (crear, editar, invitar, unirse, activar miembros), pronósticos, posiciones, resultados y actualización en tiempo real. Las posiciones de un grupo se ven sin cuenta.
 
 ## Stack
 
 - Angular 22 (standalone, signals, sin zone.js) y Angular Material
+- `socket.io-client` para los avisos en tiempo real
 - Transloco (español e inglés), iconos de `@mdi/js`, tipografía Saira autoalojada
 - Vitest, ESLint (`angular-eslint`) y Prettier
 
@@ -24,6 +25,8 @@ La API permite este origen con `CORS_ORIGINS=http://localhost:4200` y arma los e
 ## Configuración
 
 La URL de la API está en `src/environments`: `http://localhost:3000/api` en desarrollo y `/api` (mismo origen) en producción. Todo lo que hay ahí es público.
+
+El canal en tiempo real usa el mismo origen que la API, en `/socket.io`. En producción, el proxy debe enviar a la API tanto `/api` como `/socket.io`, este último con WebSocket habilitado.
 
 El tema, el idioma y la sesión se guardan en `localStorage` (`fantasy.theme`, `fantasy.language`, `fantasy.session`). `fantasy.invite` recuerda hasta 7 días el enlace de invitación de quien aún no tiene cuenta.
 

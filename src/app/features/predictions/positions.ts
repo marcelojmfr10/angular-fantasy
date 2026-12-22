@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Position } from '../../core/api/models';
 import { AuthStore } from '../../core/auth/auth-store';
+import { Realtime } from '../../core/realtime/realtime';
 import { Avatar } from '../../shared/avatar';
 import { List } from '../../shared/list/list';
 import { Paged } from '../../shared/list/paged';
@@ -58,4 +59,9 @@ export class Positions {
     const id = this.context.id();
     return id ? this.api.positions(id) : undefined;
   }, 50);
+
+  constructor() {
+    const reload = () => this.positions.reload();
+    inject(Realtime).watchGroup(this.context.id, { match: reload, members: reload });
+  }
 }

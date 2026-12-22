@@ -3,6 +3,7 @@ import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Group } from '../../core/api/models';
+import { Realtime } from '../../core/realtime/realtime';
 import { Emblem } from '../../shared/emblem';
 import { List } from '../../shared/list/list';
 import { Paged } from '../../shared/list/paged';
@@ -43,4 +44,8 @@ import { GroupsApi } from './groups-api';
 export class MyGroups {
   private readonly api = inject(GroupsApi);
   protected readonly groups = new Paged<Group>(() => this.api.url);
+
+  constructor() {
+    inject(Realtime).watchMyGroups(() => this.groups.reload());
+  }
 }
