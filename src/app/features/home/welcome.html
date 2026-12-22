@@ -2,9 +2,7 @@
   <section class="intro">
     <h1>{{ t('title') }}</h1>
     <p>{{ t('intro') }}</p>
-    @if (!auth.isAuthenticated()) {
-      <a matButton="filled" routerLink="/register">{{ t('start') }}</a>
-    }
+    <a matButton="filled" routerLink="/register">{{ t('start') }}</a>
   </section>
 
   <section class="trial" aria-labelledby="trial-title">

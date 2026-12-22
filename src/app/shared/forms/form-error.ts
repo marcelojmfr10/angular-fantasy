@@ -12,6 +12,10 @@ import { errorCode, errorKey } from '../../core/errors/error-key';
     }
   `,
   styles: `
+    /* Vacío no ocupa lugar en la rejilla, pero sigue disponible para anunciar el error. */
+    :host:not(:has(p)) {
+      position: absolute;
+    }
     p {
       padding: 0.75rem 1rem;
       border-radius: 8px;

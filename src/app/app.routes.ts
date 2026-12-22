@@ -51,6 +51,30 @@ export const routes: Routes = [
     loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
   },
   {
+    path: 'groups/new',
+    title: 'groups.create',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/groups/group-form').then((m) => m.GroupForm),
+  },
+  {
+    path: 'groups/join',
+    title: 'groups.join',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/groups/join-group').then((m) => m.JoinGroup),
+  },
+  {
+    path: 'groups/:id',
+    title: 'groups.title',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/groups/group-page').then((m) => m.GroupPage),
+  },
+  {
+    path: 'groups/:id/edit',
+    title: 'groups.edit',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/groups/group-edit').then((m) => m.GroupEdit),
+  },
+  {
     path: '**',
     title: 'notFound.title',
     loadComponent: () => import('./features/not-found').then((m) => m.NotFound),

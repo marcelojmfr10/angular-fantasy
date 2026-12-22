@@ -1,6 +1,5 @@
 import { WritableSignal } from '@angular/core';
 import {
-  email,
   FieldTree,
   FormSubmitOptions,
   maxLength,
@@ -12,6 +11,12 @@ import {
 /** Misma regla que la API (`PASSWORD_PATTERN`). */
 export const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
+/**
+ * Solo la forma básica: `email()` de Angular rechaza letras con tilde o ñ, que la API acepta. La
+ * API tiene la última palabra.
+ */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /** Texto obligatorio: solo espacios cuenta como vacío, porque la API los recorta. */
 export function requiredText(path: SchemaPath<string>, max: number): void {
   required(path);
@@ -21,7 +26,9 @@ export function requiredText(path: SchemaPath<string>, max: number): void {
 
 export function emailAddress(path: SchemaPath<string>): void {
   required(path);
-  email(path);
+  validate(path, ({ value }) =>
+    value() === '' || EMAIL_PATTERN.test(value().trim()) ? null : { kind: 'email' },
+  );
   maxLength(path, 256);
 }
 

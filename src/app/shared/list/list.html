@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; prefix: 'list'">
+  @if (searchable()) {
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ searchLabel() }}</mat-label>
+      <app-icon matPrefix class="prefix" [path]="mdiMagnify" />
+      <input
+        #field
+        matInput
+        type="search"
+        maxlength="100"
+        autocomplete="off"
+        (input)="search(field.value)"
+      />
+    </mat-form-field>
+  }
+
+  <app-load-state [loading]="list().loading()" [error]="list().error()" (retry)="list().reload()" />
+
+  @if (empty()) {
+    @if (list().filter()) {
+      <p class="hint">{{ t('noResults', { filter: list().filter() }) }}</p>
+    } @else {
+      <ng-content select="[empty]" />
+    }
+  } @else {
+    <ng-content />
+  }
+
+  @if (range(); as shown) {
+    <nav [attr.aria-label]="t('pages')">
+      <button
+        matIconButton
+        type="button"
+        [attr.aria-label]="t('previous')"
+        [disabled]="list().page() === 1"
+        (click)="list().page.set(list().page() - 1)"
+      >
+        <app-icon [path]="mdiChevronLeft" />
+      </button>
+      <span aria-live="polite">{{ t('range', shown) }}</span>
+      <button
+        matIconButton
+        type="button"
+        [attr.aria-label]="t('next')"
+        [disabled]="list().page() >= list().meta()!.pages"
+        (click)="list().page.set(list().page() + 1)"
+      >
+        <app-icon [path]="mdiChevronRight" />
+      </button>
+    </nav>
+  }
+</ng-container>
