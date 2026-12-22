@@ -1,17 +1,21 @@
 import { Component, inject } from '@angular/core';
-import { MatIconButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
+  mdiAccount,
   mdiCheck,
+  mdiLogout,
   mdiThemeLightDark,
   mdiTranslate,
   mdiWeatherNight,
   mdiWeatherSunny,
 } from '@mdi/js';
+import { AuthStore } from '../core/auth/auth-store';
 import { LANGUAGES, LanguageStore } from '../core/i18n/language-store';
 import { THEME_MODES, ThemeMode, ThemeStore } from '../core/theme/theme-store';
+import { Avatar } from '../shared/avatar';
 import { Icon } from '../shared/icon';
 
 const THEME_ICONS: Record<ThemeMode, string> = {
@@ -23,7 +27,9 @@ const THEME_ICONS: Record<ThemeMode, string> = {
 @Component({
   selector: 'app-shell',
   imports: [
+    Avatar,
     Icon,
+    MatButton,
     MatIconButton,
     MatMenu,
     MatMenuItem,
@@ -36,6 +42,8 @@ const THEME_ICONS: Record<ThemeMode, string> = {
   styleUrl: './shell.scss',
 })
 export class Shell {
+  private readonly router = inject(Router);
+  protected readonly auth = inject(AuthStore);
   protected readonly theme = inject(ThemeStore);
   protected readonly language = inject(LanguageStore);
   protected readonly themes = THEME_MODES;
@@ -43,4 +51,11 @@ export class Shell {
   protected readonly languages = LANGUAGES;
   protected readonly mdiTranslate = mdiTranslate;
   protected readonly mdiCheck = mdiCheck;
+  protected readonly mdiAccount = mdiAccount;
+  protected readonly mdiLogout = mdiLogout;
+
+  protected signOut(): void {
+    this.auth.logout();
+    void this.router.navigateByUrl('/');
+  }
 }

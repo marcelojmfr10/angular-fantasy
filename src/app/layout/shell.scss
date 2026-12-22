@@ -25,6 +25,26 @@ header {
   text-decoration: none;
 }
 
+.account {
+  padding: 0;
+}
+
+.sign-in {
+  margin-left: 0.5rem;
+  white-space: nowrap;
+}
+
+.who {
+  display: grid;
+  padding: 0.5rem 0.75rem 0.75rem;
+
+  span {
+    overflow-wrap: anywhere;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.875rem;
+  }
+}
+
 .skip {
   position: absolute;
   z-index: 10;

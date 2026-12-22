@@ -19,7 +19,35 @@
     >
       <app-icon [path]="mdiTranslate" />
     </button>
+    @if (auth.user(); as user) {
+      <button
+        matIconButton
+        type="button"
+        class="account"
+        [matMenuTriggerFor]="accountMenu"
+        [attr.aria-label]="t('account.menu')"
+      >
+        <app-avatar [person]="user" />
+      </button>
+    } @else {
+      <a matButton="outlined" class="sign-in" routerLink="/login">{{ t('auth.signIn') }}</a>
+    }
   </header>
+
+  <mat-menu #accountMenu xPosition="before">
+    @if (auth.user(); as user) {
+      <p class="who">
+        <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+        <span>{{ user.email }}</span>
+      </p>
+    }
+    <a mat-menu-item routerLink="/profile">
+      <span class="option"><app-icon [path]="mdiAccount" /> {{ t('account.profile') }}</span>
+    </a>
+    <button mat-menu-item (click)="signOut()">
+      <span class="option"><app-icon [path]="mdiLogout" /> {{ t('account.signOut') }}</span>
+    </button>
+  </mat-menu>
 
   <mat-menu #themeMenu xPosition="before">
     @for (mode of themes; track mode) {

@@ -2,6 +2,9 @@
   <section class="intro">
     <h1>{{ t('title') }}</h1>
     <p>{{ t('intro') }}</p>
+    @if (!auth.isAuthenticated()) {
+      <a matButton="filled" routerLink="/register">{{ t('start') }}</a>
+    }
   </section>
 
   <section class="trial" aria-labelledby="trial-title">
@@ -31,7 +34,7 @@
         <strong [class.hit]="hit()">{{ t(hit() ? 'hit' : 'miss') }}</strong>
       }
     </div>
-    <button matButton="filled" type="button" [disabled]="!ready()" (click)="toggle()">
+    <button matButton="outlined" type="button" [disabled]="!ready()" (click)="toggle()">
       {{ t(result() ? 'again' : 'play') }}
     </button>
   </section>

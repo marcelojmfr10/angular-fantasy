@@ -1,16 +1,19 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { RouterLink } from '@angular/router';
+import { AuthStore } from '../../core/auth/auth-store';
 import { Goals, Scoreboard } from '../../shared/scoreboard';
 
 /** Portada: explica la regla dejando probarla. */
 @Component({
   selector: 'app-home',
-  imports: [MatButton, Scoreboard, TranslocoDirective],
+  imports: [MatButton, RouterLink, Scoreboard, TranslocoDirective],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
 export class Home {
+  protected readonly auth = inject(AuthStore);
   protected readonly local = signal<Goals>(null);
   protected readonly visitor = signal<Goals>(null);
   protected readonly result = signal<{ local: number; visitor: number } | null>(null);
