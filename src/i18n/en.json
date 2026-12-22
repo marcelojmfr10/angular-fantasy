@@ -113,7 +113,8 @@
     "email": "Enter a valid email, like ana@example.com",
     "maxLength": "{{ max }} characters at most",
     "password": "Use 8 characters or more, with uppercase, lowercase, number and symbol",
-    "sameTeam": "Choose a different team from the home side"
+    "sameTeam": "Choose a different team from the home side",
+    "parse": "Fill in the date and time"
   },
   "auth": {
     "signIn": "Sign in",

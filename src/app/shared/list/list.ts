@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, inject, input } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, linkedSignal } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
@@ -28,11 +28,13 @@ export class List {
   protected readonly mdiMagnify = mdiMagnify;
   protected readonly mdiChevronLeft = mdiChevronLeft;
   protected readonly mdiChevronRight = mdiChevronRight;
-  protected readonly searchable = computed(
-    () => this.list().filter() !== '' || (this.list().meta()?.total ?? 0) > SEARCH_FROM,
-  );
+  /** Una vez visible, se queda: quitar el campo mientras se escribe perdería el foco. */
+  protected readonly searchable = linkedSignal<boolean, boolean>({
+    source: () => this.list().filter() !== '' || (this.list().meta()?.total ?? 0) > SEARCH_FROM,
+    computation: (now, previous) => now || (previous?.value ?? false),
+  });
   protected readonly empty = computed(
-    () => !this.list().error() && this.list().meta()?.total === 0,
+    () => !this.list().loading() && !this.list().error() && this.list().meta()?.total === 0,
   );
   protected readonly range = computed(() => {
     const meta = this.list().meta();

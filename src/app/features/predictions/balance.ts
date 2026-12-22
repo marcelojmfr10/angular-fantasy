@@ -84,10 +84,15 @@ export class Balance {
   private readonly api = inject(PredictionsApi);
   private readonly context = inject(GroupContext);
   protected readonly dates = inject(DateFormats);
-  protected readonly results = new Paged<Prediction, BalancePage>(() => {
-    const id = this.context.id();
-    return id ? this.api.balance(id) : undefined;
-  }, 200);
+  /** La API ordena del más antiguo al más reciente: se abre por la última página. */
+  protected readonly results = new Paged<Prediction, BalancePage>(
+    () => {
+      const id = this.context.id();
+      return id ? this.api.balance(id) : undefined;
+    },
+    200,
+    true,
+  );
   protected readonly latest = computed(() => [...this.results.items()].reverse());
 
   constructor() {

@@ -113,7 +113,8 @@
     "email": "Escribe un correo válido, como ana@ejemplo.com",
     "maxLength": "Máximo {{ max }} caracteres",
     "password": "Usa 8 caracteres o más, con mayúscula, minúscula, número y símbolo",
-    "sameTeam": "Elige un equipo distinto del local"
+    "sameTeam": "Elige un equipo distinto del local",
+    "parse": "Completa la fecha y la hora"
   },
   "auth": {
     "signIn": "Iniciar sesión",

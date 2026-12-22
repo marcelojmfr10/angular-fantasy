@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { Match } from '../../core/api/models';
 import { confirm } from '../../shared/confirm-dialog';
 import { Fixture } from '../../shared/fixture';
+import { followSource } from '../../shared/forms/follow-source';
 import { FormError } from '../../shared/forms/form-error';
 import { Notifier } from '../../shared/notifier';
 import { Goals, Scoreboard } from '../../shared/scoreboard';
@@ -26,8 +27,10 @@ import { AdminApi } from './admin-api';
           [disabled]="saving()"
           [localName]="match().local.name"
           [visitorName]="match().visitor.name"
-          [(local)]="local"
-          [(visitor)]="visitor"
+          [local]="goals().local"
+          [visitor]="goals().visitor"
+          (localChange)="edit({ local: $event })"
+          (visitorChange)="edit({ visitor: $event })"
         />
       </app-fixture>
       <app-form-error [error]="error()" />
@@ -36,7 +39,7 @@ import { AdminApi } from './admin-api';
           matButton="filled"
           type="button"
           [disabled]="!ready() || saving()"
-          (click)="save(match().isClosed ? 'correct' : 'close', local(), visitor())"
+          (click)="save(match().isClosed ? 'correct' : 'close', goals().local, goals().visitor)"
         >
           {{ t(match().isClosed ? 'correct' : 'close') }}
         </button>
@@ -69,15 +72,22 @@ export class MatchResult {
   readonly match = input.required<Match>();
   readonly saved = output<Match>();
 
-  protected readonly local = linkedSignal<Goals>(() => this.match().goalsLocal);
-  protected readonly visitor = linkedSignal<Goals>(() => this.match().goalsVisitor);
+  /** Guardar la fecha o los equipos no borra un resultado a medio escribir. */
+  protected readonly goals = followSource<{ local: Goals; visitor: Goals }>(() => ({
+    local: this.match().goalsLocal,
+    visitor: this.match().goalsVisitor,
+  }));
   protected readonly saving = signal(false);
   protected readonly error = signal<unknown>(null);
   protected readonly ready = computed(() => {
     const { goalsLocal, goalsVisitor } = this.match();
-    const [local, visitor] = [this.local(), this.visitor()];
+    const { local, visitor } = this.goals();
     return local !== null && visitor !== null && (local !== goalsLocal || visitor !== goalsVisitor);
   });
+
+  protected edit(change: { local?: Goals; visitor?: Goals }): void {
+    this.goals.update((goals) => ({ ...goals, ...change }));
+  }
 
   protected async save(
     action: 'close' | 'correct' | 'reopen',

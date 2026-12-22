@@ -5,6 +5,7 @@ import { AuthStore } from '../../core/auth/auth-store';
 import { errorCode } from '../../core/errors/error-key';
 import { Realtime } from '../../core/realtime/realtime';
 import { keepLatest } from '../../shared/keep-latest';
+import { reloader } from '../../shared/reloader';
 import { canManage, GroupsApi } from './groups-api';
 
 /** Grupo abierto y relación del usuario con él. Lo provee `GroupPage` para sus pestañas. */
@@ -26,10 +27,12 @@ export class GroupContext {
   readonly manages = computed(() => canManage(this.auth.user(), this.group()));
 
   constructor() {
+    const reloadGroup = reloader(this.resource);
+    const reloadMembership = reloader(this.membership);
     inject(Realtime).watchGroup(this.id, {
       members: () => {
-        this.resource.reload();
-        this.membership.reload();
+        reloadGroup();
+        reloadMembership();
       },
     });
   }
